@@ -3258,7 +3258,8 @@
     "companyMeetings": {
       "back": "← Volver a la empresa",
       "title": "Citas",
-      "subtitle": "Todas las citas agendadas por los bots de esta empresa."
+      "subtitle": "Calendario de citas agendadas por los bots de esta empresa.",
+      "botLabel": "Bot"
     },
     "companyCustomers": {
       "back": "← Volver a la empresa",

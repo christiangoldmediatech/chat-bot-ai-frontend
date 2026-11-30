@@ -3258,7 +3258,8 @@
     "companyMeetings": {
       "back": "← Back to company",
       "title": "Meetings",
-      "subtitle": "All meetings booked by this company's bots."
+      "subtitle": "Calendar of the meetings booked by this company's bots.",
+      "botLabel": "Bot"
     },
     "companyCustomers": {
       "back": "← Back to company",
