@@ -1991,6 +1991,17 @@
       },
       "editBlockHint": "Click to edit this block",
       "empty": "No appointments or blocks in this range.",
+      "previous": "Previous",
+      "next": "Next",
+      "mobile": {
+        "weekStrip": "Days of this week",
+        "pickDate": "Choose a date",
+        "appointmentCount": "No appointments | {count} appointment | {count} appointments",
+        "emptyDay": "No appointments on this day.",
+        "closedDay": "The business is closed on this day.",
+        "allDay": "All day",
+        "blocked": "Blocked"
+      },
       "filters": {
         "hideCancelled": "Hide cancelled",
         "allServices": "All services"
