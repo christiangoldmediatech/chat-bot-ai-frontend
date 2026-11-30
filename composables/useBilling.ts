@@ -3,6 +3,7 @@ import type {
   ExpiringTenant,
   RegisterPaymentInput,
   SweepResult,
+  UpdateBillingCycleInput,
 } from '~/types/billing'
 
 /**
@@ -36,6 +37,9 @@ export function useBilling() {
       // attaches the bearer token because the path is `/superadmin/...`.
       return api.post<unknown>(`/superadmin/tenants/${tenantId}/billing/payments`, form)
     },
+
+    updateCycleDates: (tenantId: string, input: UpdateBillingCycleInput): Promise<BillingState> =>
+      api.patch<BillingState>(`/superadmin/tenants/${tenantId}/billing/cycle`, input),
 
     deactivate: (tenantId: string): Promise<void> =>
       api.delete(`/superadmin/tenants/${tenantId}/billing`),

@@ -3347,7 +3347,21 @@
       "deactivateConfirmMessage": "Closes the active cycle and marks the tenant as SUSPENDED. The bot will stop replying and users will see an account-suspended message until you register a new payment.",
       "deactivateConfirmAction": "Yes, deactivate",
       "deactivateSuccess": "Tenant deactivated.",
-      "deactivateError": "Could not deactivate the tenant."
+      "deactivateError": "Could not deactivate the tenant.",
+      "editCycleButton": "Edit dates",
+      "editCycleTitle": "Edit active cycle — {name}",
+      "editCycleSubtitle": "Dates use the business timezone ({tz}).",
+      "editCycleStart": "Cycle start",
+      "editCycleStartHint": "Changing it recalculates the end date using this date as the base.",
+      "editCycleEnd": "Cycle end",
+      "editCycleEndHint": "Adjust it by hand if it should not follow the months covered.",
+      "editCycleNote": "Payments, months covered and the tenant status are not changed.",
+      "editCycleSubmit": "Save dates",
+      "editCycleSubmitting": "Saving…",
+      "editCycleSuccess": "Cycle dates updated.",
+      "editCycleError": "Could not update the cycle dates.",
+      "editCycleInvalidRange": "The end date must be after the start date.",
+      "editCyclePastEnd": "The end date must be in the future. Deactivate the tenant to end its cycle now."
     },
     "openrouterKey": {
       "cardTitle": "OpenRouter Sub-Key",
