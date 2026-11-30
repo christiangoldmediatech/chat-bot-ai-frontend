@@ -15,3 +15,16 @@ export interface ProvisionOpenRouterKeyInput {
 export interface UpdateOpenRouterKeyBudgetInput {
   limitUsd: number | null
 }
+
+export interface BotBudgetUsage {
+  botId: string
+  botName: string
+  botActive: boolean
+  tenantId: string
+  tenantName: string
+  budgetUsd: number | null
+  usageUsd: number | null
+  usagePercent: number | null
+  billingCycleStartsAt: string | null
+  billingCycleEndsAt: string | null
+}
