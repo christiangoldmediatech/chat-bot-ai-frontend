@@ -2,7 +2,7 @@
 import type { ApiError } from '~/types/api'
 import type {
   CreateTemplateInput,
-  ReminderVariableKey,
+  TemplateVariableKey,
   TemplateAutomation,
   WhatsappTemplate,
   WhatsappTemplateCategory,
@@ -10,7 +10,7 @@ import type {
   WhatsappTemplateTrigger,
   WhatsappTemplateUsage,
 } from '~/types/whatsapp-template'
-import { REMINDER_VARIABLE_KEYS } from '~/types/whatsapp-template'
+import { variableKeysForTrigger } from '~/types/whatsapp-template'
 
 const props = defineProps<{
   botId: string
@@ -53,8 +53,13 @@ const form = reactive<CreateTemplateInput>({
 const categoryOptions: WhatsappTemplateCategory[] = ['UTILITY', 'MARKETING', 'AUTHENTICATION']
 const statusOptions: WhatsappTemplateStatus[] = ['ACTIVE', 'PAUSED']
 const usageOptions: WhatsappTemplateUsage[] = ['MANUAL', 'AUTOMATIC']
-const triggerOptions: WhatsappTemplateTrigger[] = ['APPOINTMENT_REMINDER']
-const reminderVariableKeys = REMINDER_VARIABLE_KEYS
+const triggerOptions: WhatsappTemplateTrigger[] = ['APPOINTMENT_REMINDER', 'ADVISOR_APPOINTMENT_NOTIFICATION']
+const reminderVariableKeys = computed(() => variableKeysForTrigger(form.trigger))
+const showReminderOffset = computed(() => form.trigger !== 'ADVISOR_APPOINTMENT_NOTIFICATION')
+
+function onTriggerChange(): void {
+  ensureAutomation().variableMapping = {}
+}
 
 function ensureAutomation(): TemplateAutomation {
   if (!form.automation) form.automation = { reminderOffsetMinutes: 120, variableMapping: {} }
@@ -75,20 +80,20 @@ function onUsageChange(): void {
   }
 }
 
-function mappingValue(index: number): ReminderVariableKey | '' {
-  return (ensureAutomation().variableMapping?.[String(index)] as ReminderVariableKey | undefined) ?? ''
+function mappingValue(index: number): TemplateVariableKey | '' {
+  return (ensureAutomation().variableMapping?.[String(index)] as TemplateVariableKey | undefined) ?? ''
 }
 
 function setMappingValue(index: number, value: string): void {
   const auto = ensureAutomation()
-  const map: Record<string, ReminderVariableKey> = { ...(auto.variableMapping ?? {}) }
+  const map: Record<string, TemplateVariableKey> = { ...(auto.variableMapping ?? {}) }
   const key = String(index)
   if (!value) {
     const { [key]: _removed, ...rest } = map
     auto.variableMapping = rest
   }
   else {
-    map[key] = value as ReminderVariableKey
+    map[key] = value as TemplateVariableKey
     auto.variableMapping = map
   }
 }
@@ -103,12 +108,12 @@ function setReminderOffsetHours(hours: number): void {
   auto.reminderOffsetMinutes = Math.max(15, Math.round(hours * 60))
 }
 
-const mappingSelections = computed<ReminderVariableKey[]>(() => {
+const mappingSelections = computed<TemplateVariableKey[]>(() => {
   const m = form.automation?.variableMapping ?? {}
   return Object.values(m)
 })
 
-function isMappingValueUsedElsewhere(index: number, key: ReminderVariableKey): boolean {
+function isMappingValueUsedElsewhere(index: number, key: TemplateVariableKey): boolean {
   const m = form.automation?.variableMapping ?? {}
   const current = m[String(index)]
   if (current === key) return false
@@ -438,12 +443,13 @@ watch(() => props.botId, () => { void load() }, { immediate: true })
             <select
               v-model="form.trigger"
               class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 focus:outline-none"
+              @change="onTriggerChange"
             >
               <option v-for="tr in triggerOptions" :key="tr" :value="tr">{{ t(`admin.templates.list.trigger.${tr}`) }}</option>
             </select>
             <span class="mt-1 block text-xs text-slate-500">{{ t('admin.templates.form.triggerHint') }}</span>
           </label>
-          <label v-if="form.usage === 'AUTOMATIC'" class="block text-sm">
+          <label v-if="form.usage === 'AUTOMATIC' && showReminderOffset" class="block text-sm">
             <span class="font-medium text-slate-800">{{ t('admin.templates.form.automationOffset') }}</span>
             <div class="mt-1 flex rounded-lg border border-slate-300 bg-white focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-200">
               <input

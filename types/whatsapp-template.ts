@@ -1,7 +1,7 @@
 export type WhatsappTemplateCategory = 'UTILITY' | 'MARKETING' | 'AUTHENTICATION'
 export type WhatsappTemplateStatus = 'ACTIVE' | 'PAUSED'
 export type WhatsappTemplateUsage = 'MANUAL' | 'AUTOMATIC'
-export type WhatsappTemplateTrigger = 'APPOINTMENT_REMINDER'
+export type WhatsappTemplateTrigger = 'APPOINTMENT_REMINDER' | 'ADVISOR_APPOINTMENT_NOTIFICATION'
 
 export const REMINDER_VARIABLE_KEYS = [
   'attendeeName',
@@ -12,9 +12,30 @@ export const REMINDER_VARIABLE_KEYS = [
 ] as const
 export type ReminderVariableKey = typeof REMINDER_VARIABLE_KEYS[number]
 
+export const ADVISOR_NOTIFICATION_VARIABLE_KEYS = [
+  'customerName',
+  'customerPhone',
+  'customerEmail',
+  'appointmentDay',
+  'appointmentTime',
+  'appointmentTopic',
+  'businessName',
+] as const
+export type AdvisorNotificationVariableKey = typeof ADVISOR_NOTIFICATION_VARIABLE_KEYS[number]
+
+export type TemplateVariableKey = ReminderVariableKey | AdvisorNotificationVariableKey
+
+export function variableKeysForTrigger(
+  trigger: WhatsappTemplateTrigger | null | undefined,
+): readonly TemplateVariableKey[] {
+  return trigger === 'ADVISOR_APPOINTMENT_NOTIFICATION'
+    ? ADVISOR_NOTIFICATION_VARIABLE_KEYS
+    : REMINDER_VARIABLE_KEYS
+}
+
 export interface TemplateAutomation {
   reminderOffsetMinutes?: number
-  variableMapping?: Record<string, ReminderVariableKey>
+  variableMapping?: Record<string, TemplateVariableKey>
 }
 
 export interface TemplateVariable {
