@@ -3022,6 +3022,24 @@
       "groupActivity": "Actividad",
       "groupCommercial": "Comercial",
       "groupOperations": "Operaciones",
+      "platformTotals": {
+        "messages": "Mensajes enviados · todos los bots",
+        "conversations": "Conversaciones · todos los bots",
+        "scope": "Total de la plataforma en el período seleccionado"
+      },
+      "botBudget": {
+        "title": "Presupuesto de OpenRouter por bot",
+        "subtitle": "Porcentaje consumido del límite de cada bot.",
+        "series": "Consumo",
+        "nearLimit": "{count} cerca del límite",
+        "tooltip": "{tenant} · {used} de {budget}",
+        "cycleStart": "Inicio del ciclo de facturación: {date}",
+        "cycleEnd": "Fin del ciclo de facturación: {date}",
+        "noCycle": "Sin ciclo activo",
+        "empty": "Ningún bot tiene un límite de presupuesto configurado.",
+        "showingTop": "Mostrando los {shown} con mayor consumo de {total}.",
+        "unmeasured": "{count} bots sin límite o sin datos de consumo."
+      },
       "dense": {
         "tabBots": "Bots por empresa",
         "tabTenants": "Resumen por empresa"
@@ -3258,7 +3276,8 @@
     "companyMeetings": {
       "back": "← Volver a la empresa",
       "title": "Citas",
-      "subtitle": "Todas las citas agendadas por los bots de esta empresa."
+      "subtitle": "Calendario de citas agendadas por los bots de esta empresa.",
+      "botLabel": "Bot"
     },
     "companyCustomers": {
       "back": "← Volver a la empresa",
