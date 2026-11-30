@@ -9,6 +9,7 @@ import {
   getBrowserTimezone,
   startOfIsoWeek,
   todayDayKeyInTz,
+  toWallDayKey,
 } from '~/utils/calendar-layout'
 
 const props = defineProps<{
@@ -25,6 +26,8 @@ const scheduleBlocksApi = useScheduleBlocks(props.tenantId)
 
 type ViewMode = 'week' | 'day'
 
+const MOBILE_MEDIA_QUERY = '(max-width: 767px)'
+
 const anchorDay = ref<string>('')
 const view = ref<ViewMode>('week')
 const hideCancelled = ref(true)
@@ -34,6 +37,8 @@ const data = ref<CalendarViewResponse | null>(null)
 const loading = ref(true)
 const error = ref<string | null>(null)
 const selected = ref<CalendarAppointment | null>(null)
+const isMobile = ref(import.meta.client && window.matchMedia(MOBILE_MEDIA_QUERY).matches)
+const effectiveView = computed<ViewMode>(() => (isMobile.value ? 'day' : view.value))
 
 const initialViewParam = route.query.view
 const initialDateParam = route.query.date
@@ -61,18 +66,25 @@ function initAnchor(): void {
 
 const dayKeys = computed<string[]>(() => {
   if (!anchorDay.value) return []
-  if (view.value === 'day') return [anchorDay.value]
+  if (effectiveView.value === 'day') return [anchorDay.value]
+  return weekDayKeys.value
+})
+
+const weekDayKeys = computed<string[]>(() => {
+  if (!anchorDay.value) return []
   const start = startOfIsoWeek(anchorDay.value)
   return Array.from({ length: 7 }, (_, i) => addDaysToDayKey(start, i))
 })
 
+const fetchDayKeys = computed<string[]>(() => (isMobile.value ? weekDayKeys.value : dayKeys.value))
+
 const rangeIsoFrom = computed(() => {
-  if (dayKeys.value.length === 0) return ''
-  return `${dayKeys.value[0]}T00:00:00.000Z`
+  if (fetchDayKeys.value.length === 0) return ''
+  return `${fetchDayKeys.value[0]}T00:00:00.000Z`
 })
 const rangeIsoTo = computed(() => {
-  if (dayKeys.value.length === 0) return ''
-  const last = dayKeys.value[dayKeys.value.length - 1]
+  if (fetchDayKeys.value.length === 0) return ''
+  const last = fetchDayKeys.value[fetchDayKeys.value.length - 1]
   return `${addDaysToDayKey(last, 1)}T00:00:00.000Z`
 })
 
@@ -88,9 +100,57 @@ const rangeLabel = computed(() => {
     new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(d)
   const long = (d: Date): string =>
     new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(d)
-  if (view.value === 'day') return long(fmt(first))
+  if (effectiveView.value === 'day') return long(fmt(first))
   return `${short(fmt(first))} — ${long(fmt(last))}`
 })
+
+function dayKeyToUtcNoon(dayKey: string): Date {
+  const [y, m, d] = dayKey.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d, 12))
+}
+
+const mobileDayLabel = computed(() => {
+  if (!anchorDay.value) return ''
+  return new Intl.DateTimeFormat(locale.value, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    timeZone: 'UTC',
+  }).format(dayKeyToUtcNoon(anchorDay.value))
+})
+
+const appointmentCountByDay = computed(() => {
+  const counts = new Map<string, number>()
+  if (!data.value) return counts
+  for (const appt of data.value.appointments) {
+    if (hideCancelled.value && appt.status === 'CANCELLED') continue
+    if (serviceFilter.value && appt.service?.name !== serviceFilter.value) continue
+    const key = toWallDayKey(appt.startsAt, data.value.timezone)
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  return counts
+})
+
+const weekStripDays = computed(() => {
+  const today = todayDayKeyInTz(activeTimezone.value)
+  return weekDayKeys.value.map((dayKey) => {
+    const date = dayKeyToUtcNoon(dayKey)
+    return {
+      dayKey,
+      weekday: new Intl.DateTimeFormat(locale.value, { weekday: 'short', timeZone: 'UTC' }).format(date),
+      dayNum: new Intl.DateTimeFormat(locale.value, { day: 'numeric', timeZone: 'UTC' }).format(date),
+      fullLabel: new Intl.DateTimeFormat(locale.value, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(date),
+      isToday: dayKey === today,
+      isSelected: dayKey === anchorDay.value,
+      count: appointmentCountByDay.value.get(dayKey) ?? 0,
+    }
+  })
+})
+
+function onPickDate(event: Event): void {
+  const value = (event.target as HTMLInputElement).value
+  if (value) anchorDay.value = value
+}
 
 async function load(): Promise<void> {
   if (!rangeIsoFrom.value || !rangeIsoTo.value) return
@@ -125,11 +185,11 @@ function syncUrl(): void {
 }
 
 function goPrev(): void {
-  const step = view.value === 'day' ? -1 : -7
+  const step = effectiveView.value === 'day' ? -1 : -7
   anchorDay.value = addDaysToDayKey(anchorDay.value, step)
 }
 function goNext(): void {
-  const step = view.value === 'day' ? 1 : 7
+  const step = effectiveView.value === 'day' ? 1 : 7
   anchorDay.value = addDaysToDayKey(anchorDay.value, step)
 }
 function goToday(): void {
@@ -142,10 +202,26 @@ function setView(v: ViewMode): void {
 
 watch([anchorDay, view], () => {
   syncUrl()
+})
+
+watch([rangeIsoFrom, rangeIsoTo], () => {
   void load()
 })
 
+let mobileQuery: MediaQueryList | null = null
+
+function onMobileQueryChange(event: MediaQueryListEvent): void {
+  isMobile.value = event.matches
+}
+
+onBeforeUnmount(() => {
+  mobileQuery?.removeEventListener('change', onMobileQueryChange)
+})
+
 onMounted(async () => {
+  mobileQuery = window.matchMedia(MOBILE_MEDIA_QUERY)
+  isMobile.value = mobileQuery.matches
+  mobileQuery.addEventListener('change', onMobileQueryChange)
   initAnchor()
   await loadServices()
   await load()
@@ -209,7 +285,115 @@ function onAppointmentSaved(): void {
 
 <template>
   <section class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-glass p-4 sm:p-6 space-y-4">
-    <header class="flex flex-wrap items-center gap-3">
+    <header v-if="isMobile" class="space-y-3">
+      <div class="flex items-center gap-1">
+        <button
+          type="button"
+          class="flex size-11 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          :aria-label="$t('admin.calendarView.previous')"
+          @click="goPrev"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
+        </button>
+        <label class="relative flex min-w-0 flex-1 flex-col items-center rounded-xl px-2 py-1 leading-tight transition-colors active:bg-slate-100 focus-within:ring-2 focus-within:ring-primary-500">
+          <span class="flex max-w-full items-center gap-1.5">
+            <span class="truncate text-base font-semibold text-slate-900 first-letter:uppercase">{{ mobileDayLabel }}</span>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 shrink-0 text-slate-400" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
+          </span>
+          <span class="max-w-full truncate text-[11px] font-medium text-slate-500">{{ timezoneLabel }}</span>
+          <input
+            type="date"
+            :value="anchorDay"
+            :aria-label="$t('admin.calendarView.mobile.pickDate')"
+            class="absolute inset-0 size-full cursor-pointer text-base opacity-0"
+            @change="onPickDate"
+          >
+        </label>
+        <button
+          type="button"
+          class="flex size-11 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          :aria-label="$t('admin.calendarView.next')"
+          @click="goNext"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-7 gap-1" role="group" :aria-label="$t('admin.calendarView.mobile.weekStrip')">
+        <button
+          v-for="day in weekStripDays"
+          :key="day.dayKey"
+          type="button"
+          class="flex flex-col items-center gap-1 rounded-xl py-1.5 transition-colors active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          :aria-pressed="day.isSelected"
+          :aria-label="day.fullLabel"
+          @click="anchorDay = day.dayKey"
+        >
+          <span class="text-[10px] font-medium uppercase tracking-wider" :class="day.isSelected ? 'text-slate-900' : 'text-slate-500'">{{ day.weekday }}</span>
+          <span
+            class="flex size-9 items-center justify-center rounded-full text-sm font-semibold transition-colors"
+            :class="day.isSelected
+              ? 'bg-slate-900 text-white shadow-glass'
+              : (day.isToday ? 'text-primary-700 ring-1 ring-primary-300 bg-primary-50' : 'text-slate-700')"
+          >{{ day.dayNum }}</span>
+          <span
+            class="flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold tabular-nums"
+            :class="day.count > 0 ? 'bg-primary-100 text-primary-700' : 'text-transparent'"
+            :aria-hidden="day.count === 0"
+          >{{ day.count }}</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="h-11 shrink-0 rounded-xl border border-slate-200 px-3.5 text-sm font-medium text-slate-700 transition-colors active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          @click="goToday"
+        >
+          {{ $t('admin.calendarView.today') }}
+        </button>
+        <select
+          v-model="serviceFilter"
+          :aria-label="$t('admin.calendarView.filters.allServices')"
+          class="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white/80 px-3 text-base text-slate-700 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+        >
+          <option :value="null">{{ $t('admin.calendarView.filters.allServices') }}</option>
+          <option v-for="s in serviceOptions" :key="s.id" :value="s.name">{{ s.name }}</option>
+        </select>
+      </div>
+
+      <label class="flex min-h-11 items-center gap-2.5 px-1 text-sm text-slate-600">
+        <input v-model="hideCancelled" type="checkbox" class="size-5 rounded border-slate-300 text-primary-600 focus:ring-primary-500">
+        <span>{{ $t('admin.calendarView.filters.hideCancelled') }}</span>
+      </label>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary-600 px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors active:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+          @click="appointmentModalOpen = true"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          {{ $t('admin.calendarView.newAppointment') }}
+        </button>
+        <button
+          type="button"
+          class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors active:bg-amber-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+          @click="openCreateBlock"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          {{ $t('admin.calendarView.newBlock') }}
+        </button>
+      </div>
+    </header>
+
+    <header v-else class="flex flex-wrap items-center gap-3">
       <div class="inline-flex rounded-xl bg-slate-100 p-1">
         <button
           type="button"
@@ -283,6 +467,18 @@ function onAppointmentSaved(): void {
       <SpinnerInline />
     </div>
 
+    <CalendarDayAgenda
+      v-else-if="data && isMobile"
+      :data="data"
+      :day-key="anchorDay"
+      :hide-cancelled="hideCancelled"
+      :service-filter="serviceFilter"
+      :locale="locale"
+      :loading="loading"
+      @click-event="onEventClick"
+      @click-block="onBlockClick"
+    />
+
     <CalendarWeekView
       v-else-if="data"
       :data="data"
@@ -294,7 +490,7 @@ function onAppointmentSaved(): void {
       @click-block="onBlockClick"
     />
 
-    <div v-if="data && data.appointments.length === 0 && data.blocks.length === 0" class="rounded-xl border border-dashed border-slate-300 bg-white/50 p-6 text-center text-sm text-slate-500">
+    <div v-if="data && !isMobile && data.appointments.length === 0 && data.blocks.length === 0" class="rounded-xl border border-dashed border-slate-300 bg-white/50 p-6 text-center text-sm text-slate-500">
       {{ $t('admin.calendarView.empty') }}
     </div>
 
