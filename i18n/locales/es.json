@@ -3347,7 +3347,21 @@
       "deactivateConfirmMessage": "Cierra el ciclo activo y marca el tenant como SUSPENDED. El bot dejará de responder y los usuarios verán un mensaje de cuenta suspendida hasta que registres un nuevo pago.",
       "deactivateConfirmAction": "Sí, desactivar",
       "deactivateSuccess": "Tenant desactivado.",
-      "deactivateError": "No se pudo desactivar el tenant."
+      "deactivateError": "No se pudo desactivar el tenant.",
+      "editCycleButton": "Editar fechas",
+      "editCycleTitle": "Editar ciclo activo — {name}",
+      "editCycleSubtitle": "Las fechas usan la zona horaria del negocio ({tz}).",
+      "editCycleStart": "Inicio del ciclo",
+      "editCycleStartHint": "Al cambiarla, el vencimiento se recalcula tomando esta fecha como base.",
+      "editCycleEnd": "Vencimiento del ciclo",
+      "editCycleEndHint": "Ajústalo a mano si no debe seguir los meses cubiertos.",
+      "editCycleNote": "No se modifican los pagos, los meses cubiertos ni el estado del tenant.",
+      "editCycleSubmit": "Guardar fechas",
+      "editCycleSubmitting": "Guardando…",
+      "editCycleSuccess": "Fechas del ciclo actualizadas.",
+      "editCycleError": "No se pudieron actualizar las fechas del ciclo.",
+      "editCycleInvalidRange": "El vencimiento debe ser posterior al inicio.",
+      "editCyclePastEnd": "El vencimiento debe ser una fecha futura. Para terminar el ciclo ahora, desactiva el tenant."
     },
     "openrouterKey": {
       "cardTitle": "Sub-key de OpenRouter",

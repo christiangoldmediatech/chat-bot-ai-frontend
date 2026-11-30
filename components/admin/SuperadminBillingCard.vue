@@ -37,6 +37,9 @@ const dialogOpen = ref(false)
 const dialogLoading = ref(false)
 const dialogError = ref<string | null>(null)
 const confirmingDeactivate = ref(false)
+const editCycleOpen = ref(false)
+const editCycleLoading = ref(false)
+const editCycleError = ref<string | null>(null)
 const deactivating = ref(false)
 const banner = ref<{ kind: 'success' | 'error'; text: string } | null>(null)
 
@@ -90,6 +93,21 @@ async function onConfirmRegister(payload: { monthsCovered: number; file: File; p
     dialogError.value = (err as ApiError).message ?? t('superadmin.billing.registerError')
   } finally {
     dialogLoading.value = false
+  }
+}
+
+async function onConfirmEditCycle(payload: { startsAt?: string; endsAt: string }): Promise<void> {
+  editCycleLoading.value = true
+  editCycleError.value = null
+  try {
+    state.value = await billing.updateCycleDates(props.tenantId, payload)
+    editCycleOpen.value = false
+    banner.value = { kind: 'success', text: t('superadmin.billing.editCycleSuccess') }
+    setTimeout(() => { banner.value = null }, 4000)
+  } catch (err) {
+    editCycleError.value = (err as ApiError).message ?? t('superadmin.billing.editCycleError')
+  } finally {
+    editCycleLoading.value = false
   }
 }
 
@@ -216,6 +234,17 @@ async function onConfirmDeactivate(): Promise<void> {
           <div v-if="state.activeCycle" class="text-right text-xs text-slate-400">
             <p>{{ $t('superadmin.billing.cycleStarted', { date: new Date(state.activeCycle.startsAt).toLocaleDateString() }) }}</p>
             <p class="mt-0.5">{{ $t('superadmin.billing.cycleMonths', { n: state.activeCycle.monthsCovered }) }}</p>
+            <button
+              type="button"
+              class="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-2.5 py-1 text-xs font-medium text-slate-200 hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition"
+              @click="editCycleOpen = true"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+              {{ $t('superadmin.billing.editCycleButton') }}
+            </button>
           </div>
         </div>
       </div>
@@ -264,6 +293,16 @@ async function onConfirmDeactivate(): Promise<void> {
       :error="dialogError"
       @cancel="dialogOpen = false; dialogError = null"
       @confirm="onConfirmRegister"
+    />
+
+    <SuperadminEditCycleDialog
+      :open="editCycleOpen"
+      :tenant-name="tenantName"
+      :cycle="state?.activeCycle ?? null"
+      :loading="editCycleLoading"
+      :error="editCycleError"
+      @cancel="editCycleOpen = false; editCycleError = null"
+      @confirm="onConfirmEditCycle"
     />
 
     <ConfirmDialog
