@@ -1654,7 +1654,8 @@
           "AUTOMATIC": "Automático"
         },
         "trigger": {
-          "APPOINTMENT_REMINDER": "Recordatorio de cita"
+          "APPOINTMENT_REMINDER": "Recordatorio de cita",
+          "ADVISOR_APPOINTMENT_NOTIFICATION": "Aviso de nueva cita al asesor"
         }
       },
       "actions": {
@@ -1701,7 +1702,11 @@
           "serviceName": "Servicio agendado",
           "appointmentDay": "Día de la cita (ej. jueves 15 de octubre)",
           "appointmentTime": "Hora de la cita (ej. 3:30 PM)",
-          "businessName": "Nombre del negocio"
+          "businessName": "Nombre del negocio",
+          "customerName": "Nombre completo del cliente",
+          "customerPhone": "WhatsApp del cliente",
+          "customerEmail": "Correo del cliente",
+          "appointmentTopic": "Servicio o motivo de la cita"
         }
       },
       "testSend": {
@@ -1759,7 +1764,8 @@
         "manual": "Manual",
         "automatic": "Automática",
         "trigger": {
-          "APPOINTMENT_REMINDER": "Recordatorio de cita"
+          "APPOINTMENT_REMINDER": "Recordatorio de cita",
+          "ADVISOR_APPOINTMENT_NOTIFICATION": "Aviso de nueva cita al asesor"
         }
       }
     },
