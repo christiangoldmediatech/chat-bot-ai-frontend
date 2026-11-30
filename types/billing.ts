@@ -52,6 +52,11 @@ export interface RegisterPaymentInput {
   note?: string
 }
 
+export interface UpdateBillingCycleInput {
+  startsAt?: string
+  endsAt?: string
+}
+
 export interface SweepResult {
   expired: number
 }
