@@ -1654,7 +1654,8 @@
           "AUTOMATIC": "Automatic"
         },
         "trigger": {
-          "APPOINTMENT_REMINDER": "Appointment reminder"
+          "APPOINTMENT_REMINDER": "Appointment reminder",
+          "ADVISOR_APPOINTMENT_NOTIFICATION": "New appointment notice to the advisor"
         }
       },
       "actions": {
@@ -1701,7 +1702,11 @@
           "serviceName": "Service booked",
           "appointmentDay": "Appointment day (e.g. Thursday, October 15)",
           "appointmentTime": "Appointment time (e.g. 3:30 PM)",
-          "businessName": "Business name"
+          "businessName": "Business name",
+          "customerName": "Customer full name",
+          "customerPhone": "Customer WhatsApp",
+          "customerEmail": "Customer email",
+          "appointmentTopic": "Service or reason for the appointment"
         }
       },
       "testSend": {
@@ -1759,7 +1764,8 @@
         "manual": "Manual",
         "automatic": "Automatic",
         "trigger": {
-          "APPOINTMENT_REMINDER": "Appointment reminder"
+          "APPOINTMENT_REMINDER": "Appointment reminder",
+          "ADVISOR_APPOINTMENT_NOTIFICATION": "New appointment notice to the advisor"
         }
       }
     },
