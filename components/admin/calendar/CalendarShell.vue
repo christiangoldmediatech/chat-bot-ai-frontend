@@ -27,6 +27,7 @@ const scheduleBlocksApi = useScheduleBlocks(props.tenantId)
 type ViewMode = 'week' | 'day'
 
 const MOBILE_MEDIA_QUERY = '(max-width: 767px)'
+const AUTO_REFRESH_INTERVAL_MS = 60 * 1000
 
 const anchorDay = ref<string>('')
 const view = ref<ViewMode>('week')
@@ -152,12 +153,17 @@ function onPickDate(event: Event): void {
   if (value) anchorDay.value = value
 }
 
+let loadSequence = 0
+let lastLoadedAt = 0
+
 async function load(): Promise<void> {
   if (!rangeIsoFrom.value || !rangeIsoTo.value) return
+  loadSequence += 1
   loading.value = true
   error.value = null
   try {
     data.value = await cal.get(props.botId, rangeIsoFrom.value, rangeIsoTo.value)
+    lastLoadedAt = Date.now()
     if (!anchorDay.value) initAnchor()
   } catch (err) {
     error.value = (err as ApiError).message
@@ -281,6 +287,72 @@ const activeServiceOptions = computed(() => serviceOptions.value.filter((s) => s
 function onAppointmentSaved(): void {
   void load()
 }
+
+const isInteracting = computed(
+  () => selected.value !== null || blockModalOpen.value || appointmentModalOpen.value,
+)
+
+let refreshTimer: ReturnType<typeof setInterval> | null = null
+let refreshing = false
+
+function isStale(): boolean {
+  return Date.now() - lastLoadedAt >= AUTO_REFRESH_INTERVAL_MS
+}
+
+async function refreshSilently(): Promise<void> {
+  if (refreshing || loading.value || document.hidden || isInteracting.value) return
+  const from = rangeIsoFrom.value
+  const to = rangeIsoTo.value
+  if (!from || !to) return
+  const sequence = loadSequence
+  refreshing = true
+  try {
+    const fresh = await cal.get(props.botId, from, to)
+    if (sequence !== loadSequence) return
+    data.value = fresh
+    lastLoadedAt = Date.now()
+  } catch {
+    return
+  } finally {
+    refreshing = false
+  }
+}
+
+function stopAutoRefresh(): void {
+  if (refreshTimer === null) return
+  clearInterval(refreshTimer)
+  refreshTimer = null
+}
+
+function startAutoRefresh(): void {
+  stopAutoRefresh()
+  refreshTimer = setInterval(() => {
+    void refreshSilently()
+  }, AUTO_REFRESH_INTERVAL_MS)
+}
+
+function onVisibilityChange(): void {
+  if (document.hidden) {
+    stopAutoRefresh()
+    return
+  }
+  if (isStale()) void refreshSilently()
+  startAutoRefresh()
+}
+
+watch(isInteracting, (interacting) => {
+  if (!interacting && isStale()) void refreshSilently()
+})
+
+onMounted(() => {
+  document.addEventListener('visibilitychange', onVisibilityChange)
+  if (!document.hidden) startAutoRefresh()
+})
+
+onBeforeUnmount(() => {
+  stopAutoRefresh()
+  document.removeEventListener('visibilitychange', onVisibilityChange)
+})
 </script>
 
 <template>
