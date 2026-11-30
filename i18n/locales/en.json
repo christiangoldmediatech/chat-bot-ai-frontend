@@ -3022,6 +3022,24 @@
       "groupActivity": "Activity",
       "groupCommercial": "Commercial",
       "groupOperations": "Operations",
+      "platformTotals": {
+        "messages": "Messages sent · all bots",
+        "conversations": "Conversations · all bots",
+        "scope": "Platform total for the selected period"
+      },
+      "botBudget": {
+        "title": "OpenRouter budget per bot",
+        "subtitle": "Share of each bot's limit already spent.",
+        "series": "Usage",
+        "nearLimit": "{count} near the limit",
+        "tooltip": "{tenant} · {used} of {budget}",
+        "cycleStart": "Billing cycle start: {date}",
+        "cycleEnd": "Billing cycle end: {date}",
+        "noCycle": "No active cycle",
+        "empty": "No bot has a budget limit configured.",
+        "showingTop": "Showing the top {shown} of {total} by usage.",
+        "unmeasured": "{count} bots with no limit or no usage data."
+      },
       "dense": {
         "tabBots": "Bots per company",
         "tabTenants": "Summary by company"

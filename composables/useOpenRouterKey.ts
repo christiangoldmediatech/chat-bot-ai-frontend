@@ -1,4 +1,5 @@
 import type {
+  BotBudgetUsage,
   OpenRouterKeyResponse,
   ProvisionOpenRouterKeyInput,
   UpdateOpenRouterKeyBudgetInput,
@@ -21,5 +22,14 @@ export function useOpenRouterKey(tenantId: string, botId: string) {
       data: UpdateOpenRouterKeyBudgetInput,
     ): Promise<OpenRouterKeyResponse> => api.patch<OpenRouterKeyResponse>(base, data),
     revoke: (): Promise<void> => api.delete(base),
+  }
+}
+
+export function useBotBudgetUsage() {
+  const api = useApi()
+
+  return {
+    list: (): Promise<BotBudgetUsage[]> =>
+      api.get<BotBudgetUsage[]>('/superadmin/bots/budget-usage'),
   }
 }

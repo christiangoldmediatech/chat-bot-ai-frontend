@@ -429,39 +429,9 @@ await load()
     <SpinnerInline v-if="loading" class="mt-6" tone="dark" />
 
     <div v-else-if="data" class="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-12 lg:flex-1 lg:min-h-0">
-      <div class="lg:col-span-8 lg:min-h-0 lg:grid lg:grid-rows-[minmax(0,1fr)_320px_minmax(0,1fr)] flex flex-col gap-3">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 lg:min-h-0">
-          <div class="md:col-span-2 lg:min-h-0 h-[280px] md:h-[300px] lg:h-auto rounded-2xl bg-slate-900/70 ring-1 ring-slate-700/60 p-3 flex flex-col overflow-hidden">
-            <header class="mb-2 shrink-0">
-              <h3 class="text-sm font-semibold text-slate-100">{{ $t('superadmin.dashboard.overviewChart.title') }}</h3>
-              <p class="text-[11px] text-slate-400 mt-0.5">{{ $t('superadmin.dashboard.overviewChart.subtitle') }}</p>
-            </header>
-            <div class="flex-1 min-h-0">
-              <ClientOnly v-if="overviewChart">
-                <apexchart type="bar" height="100%" width="100%" :options="overviewChart.options" :series="overviewChart.series" />
-              </ClientOnly>
-              <div v-else class="h-full rounded-xl bg-slate-800/60 animate-pulse" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 md:grid-cols-1 gap-3 lg:min-h-0">
-            <div
-              v-for="kpi in platformKpis.slice(0, 2)"
-              :key="kpi.key"
-              class="rounded-2xl bg-slate-900/70 ring-1 ring-slate-700/50 p-3 flex flex-col justify-between h-full min-h-0"
-            >
-              <div class="flex items-start justify-between gap-2">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">{{ kpi.label }}</div>
-                <span
-                  v-if="kpi.delta"
-                  class="text-[10px] font-semibold"
-                  :class="kpi.delta.positive ? 'text-emerald-400' : 'text-danger-400'"
-                >
-                  {{ kpi.delta.text }}
-                </span>
-              </div>
-              <div class="mt-1 text-2xl font-semibold text-slate-100 tabular-nums leading-tight">{{ full(kpi.value) }}</div>
-            </div>
-          </div>
+      <div class="lg:col-span-8 lg:min-h-0 lg:overflow-y-auto lg:pr-1 lg:grid lg:grid-rows-[420px_320px_minmax(320px,1fr)] flex flex-col gap-3">
+        <div class="h-[420px] lg:h-full lg:min-h-0">
+          <SuperadminBotBudgetCard />
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 lg:h-[320px] lg:min-h-[320px] lg:overflow-hidden">
@@ -668,11 +638,27 @@ await load()
       </div>
 
       <aside class="lg:col-span-4 lg:min-h-0 lg:overflow-y-auto lg:pr-1 flex flex-col gap-3">
+        <div class="h-[260px] shrink-0 rounded-2xl bg-slate-900/70 ring-1 ring-slate-700/60 p-3 flex flex-col overflow-hidden">
+          <header class="mb-2 shrink-0">
+            <h3 class="text-sm font-semibold text-slate-100">{{ $t('superadmin.dashboard.overviewChart.title') }}</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">{{ $t('superadmin.dashboard.overviewChart.subtitle') }}</p>
+          </header>
+          <div class="flex-1 min-h-0">
+            <ClientOnly v-if="overviewChart">
+              <apexchart type="bar" height="100%" width="100%" :options="overviewChart.options" :series="overviewChart.series" />
+            </ClientOnly>
+            <div v-else class="h-full rounded-xl bg-slate-800/60 animate-pulse" />
+          </div>
+        </div>
+
         <div class="rounded-2xl bg-slate-900/70 ring-1 ring-slate-700/60 p-3 flex flex-col">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0 flex-1">
               <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">
-                {{ $t('admin.dashboard.kpi.messagesSentByBot') }}
+                {{ $t('superadmin.dashboard.platformTotals.messages') }}
+              </p>
+              <p class="mt-0.5 text-[11px] text-slate-500">
+                {{ $t('superadmin.dashboard.platformTotals.scope') }}
               </p>
             </div>
             <div class="shrink-0 flex size-7 items-center justify-center rounded-xl ring-1 ring-slate-700" :style="{ backgroundColor: `${CHART_COLOR_PRIMARY}25`, color: CHART_COLOR_PRIMARY }" aria-hidden="true">
@@ -702,7 +688,10 @@ await load()
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0 flex-1">
               <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">
-                {{ $t('admin.dashboard.kpi.conversations') }}
+                {{ $t('superadmin.dashboard.platformTotals.conversations') }}
+              </p>
+              <p class="mt-0.5 text-[11px] text-slate-500">
+                {{ $t('superadmin.dashboard.platformTotals.scope') }}
               </p>
             </div>
             <div class="shrink-0 flex size-7 items-center justify-center rounded-xl ring-1 ring-slate-700" :style="{ backgroundColor: `${CHART_COLOR_ACCENT}25`, color: CHART_COLOR_ACCENT }" aria-hidden="true">
@@ -734,7 +723,7 @@ await load()
           </p>
           <div class="grid grid-cols-2 gap-2">
             <div
-              v-for="kpi in platformKpis.slice(2)"
+              v-for="kpi in platformKpis"
               :key="kpi.key"
               class="rounded-xl bg-slate-800/50 ring-1 ring-slate-700/40 p-2.5 flex flex-col"
             >
