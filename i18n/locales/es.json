@@ -1991,6 +1991,17 @@
       },
       "editBlockHint": "Click para editar este bloqueo",
       "empty": "Sin citas ni bloqueos en este rango.",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "mobile": {
+        "weekStrip": "Días de esta semana",
+        "pickDate": "Elegir fecha",
+        "appointmentCount": "Sin citas | {count} cita | {count} citas",
+        "emptyDay": "Sin citas para este día.",
+        "closedDay": "El negocio está cerrado este día.",
+        "allDay": "Todo el día",
+        "blocked": "Bloqueado"
+      },
       "filters": {
         "hideCancelled": "Ocultar canceladas",
         "allServices": "Todos los servicios"
