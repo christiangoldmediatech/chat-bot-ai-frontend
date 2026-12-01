@@ -1656,7 +1656,8 @@
         "trigger": {
           "APPOINTMENT_REMINDER": "Appointment reminder",
           "APPOINTMENT_REMINDER_EARLY": "Early appointment reminder (day before)",
-          "ADVISOR_APPOINTMENT_NOTIFICATION": "New appointment notice to the advisor"
+          "ADVISOR_APPOINTMENT_NOTIFICATION": "New appointment notice to the advisor",
+          "ADVISOR_APPOINTMENT_CANCELLATION": "Appointment cancellation notice to the advisor"
         }
       },
       "actions": {
@@ -1767,7 +1768,8 @@
         "trigger": {
           "APPOINTMENT_REMINDER": "Appointment reminder",
           "APPOINTMENT_REMINDER_EARLY": "Early appointment reminder (day before)",
-          "ADVISOR_APPOINTMENT_NOTIFICATION": "New appointment notice to the advisor"
+          "ADVISOR_APPOINTMENT_NOTIFICATION": "New appointment notice to the advisor",
+          "ADVISOR_APPOINTMENT_CANCELLATION": "Appointment cancellation notice to the advisor"
         }
       }
     },
