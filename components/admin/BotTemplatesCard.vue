@@ -10,7 +10,7 @@ import type {
   WhatsappTemplateTrigger,
   WhatsappTemplateUsage,
 } from '~/types/whatsapp-template'
-import { defaultReminderOffsetMinutes, variableKeysForTrigger } from '~/types/whatsapp-template'
+import { defaultReminderOffsetMinutes, isAdvisorTrigger, variableKeysForTrigger } from '~/types/whatsapp-template'
 
 const props = defineProps<{
   botId: string
@@ -57,9 +57,10 @@ const triggerOptions: WhatsappTemplateTrigger[] = [
   'APPOINTMENT_REMINDER',
   'APPOINTMENT_REMINDER_EARLY',
   'ADVISOR_APPOINTMENT_NOTIFICATION',
+  'ADVISOR_APPOINTMENT_CANCELLATION',
 ]
 const reminderVariableKeys = computed(() => variableKeysForTrigger(form.trigger))
-const showReminderOffset = computed(() => form.trigger !== 'ADVISOR_APPOINTMENT_NOTIFICATION')
+const showReminderOffset = computed(() => !isAdvisorTrigger(form.trigger))
 
 function onTriggerChange(): void {
   const auto = ensureAutomation()
