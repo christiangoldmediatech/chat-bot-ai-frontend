@@ -5,6 +5,18 @@ export type WhatsappTemplateTrigger =
   | 'APPOINTMENT_REMINDER'
   | 'APPOINTMENT_REMINDER_EARLY'
   | 'ADVISOR_APPOINTMENT_NOTIFICATION'
+  | 'ADVISOR_APPOINTMENT_CANCELLATION'
+
+export const ADVISOR_TRIGGERS: readonly WhatsappTemplateTrigger[] = [
+  'ADVISOR_APPOINTMENT_NOTIFICATION',
+  'ADVISOR_APPOINTMENT_CANCELLATION',
+]
+
+export function isAdvisorTrigger(
+  trigger: WhatsappTemplateTrigger | null | undefined,
+): boolean {
+  return !!trigger && ADVISOR_TRIGGERS.includes(trigger)
+}
 
 export const DEFAULT_REMINDER_OFFSET_MINUTES = 120
 export const DEFAULT_EARLY_REMINDER_OFFSET_MINUTES = 24 * 60
@@ -42,7 +54,7 @@ export type TemplateVariableKey = ReminderVariableKey | AdvisorNotificationVaria
 export function variableKeysForTrigger(
   trigger: WhatsappTemplateTrigger | null | undefined,
 ): readonly TemplateVariableKey[] {
-  return trigger === 'ADVISOR_APPOINTMENT_NOTIFICATION'
+  return isAdvisorTrigger(trigger)
     ? ADVISOR_NOTIFICATION_VARIABLE_KEYS
     : REMINDER_VARIABLE_KEYS
 }
