@@ -1,7 +1,21 @@
 export type WhatsappTemplateCategory = 'UTILITY' | 'MARKETING' | 'AUTHENTICATION'
 export type WhatsappTemplateStatus = 'ACTIVE' | 'PAUSED'
 export type WhatsappTemplateUsage = 'MANUAL' | 'AUTOMATIC'
-export type WhatsappTemplateTrigger = 'APPOINTMENT_REMINDER' | 'ADVISOR_APPOINTMENT_NOTIFICATION'
+export type WhatsappTemplateTrigger =
+  | 'APPOINTMENT_REMINDER'
+  | 'APPOINTMENT_REMINDER_EARLY'
+  | 'ADVISOR_APPOINTMENT_NOTIFICATION'
+
+export const DEFAULT_REMINDER_OFFSET_MINUTES = 120
+export const DEFAULT_EARLY_REMINDER_OFFSET_MINUTES = 24 * 60
+
+export function defaultReminderOffsetMinutes(
+  trigger: WhatsappTemplateTrigger | null | undefined,
+): number {
+  return trigger === 'APPOINTMENT_REMINDER_EARLY'
+    ? DEFAULT_EARLY_REMINDER_OFFSET_MINUTES
+    : DEFAULT_REMINDER_OFFSET_MINUTES
+}
 
 export const REMINDER_VARIABLE_KEYS = [
   'attendeeName',

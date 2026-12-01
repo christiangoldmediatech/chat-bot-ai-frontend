@@ -1655,6 +1655,7 @@
         },
         "trigger": {
           "APPOINTMENT_REMINDER": "Appointment reminder",
+          "APPOINTMENT_REMINDER_EARLY": "Early appointment reminder (day before)",
           "ADVISOR_APPOINTMENT_NOTIFICATION": "New appointment notice to the advisor"
         }
       },
@@ -1765,6 +1766,7 @@
         "automatic": "Automatic",
         "trigger": {
           "APPOINTMENT_REMINDER": "Appointment reminder",
+          "APPOINTMENT_REMINDER_EARLY": "Early appointment reminder (day before)",
           "ADVISOR_APPOINTMENT_NOTIFICATION": "New appointment notice to the advisor"
         }
       }

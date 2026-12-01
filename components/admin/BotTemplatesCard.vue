@@ -10,7 +10,7 @@ import type {
   WhatsappTemplateTrigger,
   WhatsappTemplateUsage,
 } from '~/types/whatsapp-template'
-import { variableKeysForTrigger } from '~/types/whatsapp-template'
+import { defaultReminderOffsetMinutes, variableKeysForTrigger } from '~/types/whatsapp-template'
 
 const props = defineProps<{
   botId: string
@@ -53,18 +53,24 @@ const form = reactive<CreateTemplateInput>({
 const categoryOptions: WhatsappTemplateCategory[] = ['UTILITY', 'MARKETING', 'AUTHENTICATION']
 const statusOptions: WhatsappTemplateStatus[] = ['ACTIVE', 'PAUSED']
 const usageOptions: WhatsappTemplateUsage[] = ['MANUAL', 'AUTOMATIC']
-const triggerOptions: WhatsappTemplateTrigger[] = ['APPOINTMENT_REMINDER', 'ADVISOR_APPOINTMENT_NOTIFICATION']
+const triggerOptions: WhatsappTemplateTrigger[] = [
+  'APPOINTMENT_REMINDER',
+  'APPOINTMENT_REMINDER_EARLY',
+  'ADVISOR_APPOINTMENT_NOTIFICATION',
+]
 const reminderVariableKeys = computed(() => variableKeysForTrigger(form.trigger))
 const showReminderOffset = computed(() => form.trigger !== 'ADVISOR_APPOINTMENT_NOTIFICATION')
 
 function onTriggerChange(): void {
-  ensureAutomation().variableMapping = {}
+  const auto = ensureAutomation()
+  auto.variableMapping = {}
+  auto.reminderOffsetMinutes = defaultReminderOffsetMinutes(form.trigger)
 }
 
 function ensureAutomation(): TemplateAutomation {
-  if (!form.automation) form.automation = { reminderOffsetMinutes: 120, variableMapping: {} }
+  if (!form.automation) form.automation = { reminderOffsetMinutes: defaultReminderOffsetMinutes(form.trigger), variableMapping: {} }
   if (!form.automation.variableMapping) form.automation.variableMapping = {}
-  if (form.automation.reminderOffsetMinutes == null) form.automation.reminderOffsetMinutes = 120
+  if (form.automation.reminderOffsetMinutes == null) form.automation.reminderOffsetMinutes = defaultReminderOffsetMinutes(form.trigger)
   return form.automation
 }
 
@@ -99,7 +105,7 @@ function setMappingValue(index: number, value: string): void {
 }
 
 function reminderOffsetHours(): number {
-  const mins = ensureAutomation().reminderOffsetMinutes ?? 120
+  const mins = ensureAutomation().reminderOffsetMinutes ?? defaultReminderOffsetMinutes(form.trigger)
   return Math.round((mins / 60) * 10) / 10
 }
 
@@ -164,7 +170,7 @@ function openEdit(row: WhatsappTemplate): void {
   form.usage = row.usage ?? 'MANUAL'
   form.trigger = row.trigger ?? null
   form.automation = {
-    reminderOffsetMinutes: row.automation?.reminderOffsetMinutes ?? 120,
+    reminderOffsetMinutes: row.automation?.reminderOffsetMinutes ?? defaultReminderOffsetMinutes(row.trigger),
     variableMapping: { ...(row.automation?.variableMapping ?? {}) },
   }
   formError.value = null
@@ -203,7 +209,7 @@ async function onSave(): Promise<void> {
     trigger: form.usage === 'AUTOMATIC' ? form.trigger : null,
     automation: form.usage === 'AUTOMATIC'
       ? {
-          reminderOffsetMinutes: form.automation?.reminderOffsetMinutes ?? 120,
+          reminderOffsetMinutes: form.automation?.reminderOffsetMinutes ?? defaultReminderOffsetMinutes(form.trigger),
           variableMapping: { ...(form.automation?.variableMapping ?? {}) },
         }
       : { reminderOffsetMinutes: 120, variableMapping: {} },

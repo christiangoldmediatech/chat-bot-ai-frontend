@@ -1655,6 +1655,7 @@
         },
         "trigger": {
           "APPOINTMENT_REMINDER": "Recordatorio de cita",
+          "APPOINTMENT_REMINDER_EARLY": "Recordatorio de cita anticipado (día anterior)",
           "ADVISOR_APPOINTMENT_NOTIFICATION": "Aviso de nueva cita al asesor"
         }
       },
@@ -1765,6 +1766,7 @@
         "automatic": "Automática",
         "trigger": {
           "APPOINTMENT_REMINDER": "Recordatorio de cita",
+          "APPOINTMENT_REMINDER_EARLY": "Recordatorio de cita anticipado (día anterior)",
           "ADVISOR_APPOINTMENT_NOTIFICATION": "Aviso de nueva cita al asesor"
         }
       }
