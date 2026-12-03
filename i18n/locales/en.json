@@ -862,6 +862,9 @@
       },
       "range": {
         "today": "Today",
+        "label": "Range",
+        "from": "From",
+        "to": "To",
         "d7": "7 days",
         "d30": "30 days",
         "d90": "90 days",
@@ -2942,6 +2945,106 @@
     }
   },
   "superadmin": {
+      "templates": {
+        "title": "Templates",
+        "subtitle": "Central catalog of WhatsApp templates. Assign them to any bot of any company and see which ones each bot has.",
+        "newTemplate": "New template",
+        "metaNotice": "Assigning a template only registers it on the platform. It must already be approved in each company's WhatsApp Business account with the same name and language, or sending will fail.",
+        "viewLabel": "View",
+        "tabs": {
+          "coverage": "Coverage",
+          "catalog": "Catalog"
+        },
+        "filters": {
+          "tenant": "Company",
+          "allTenants": "All companies",
+          "search": "Search bot…",
+          "onlyMissing": "Only with missing templates",
+        "clear": "Clear filters"
+        },
+        "columns": {
+          "bot": "Bot",
+          "template": "Template",
+          "assigned": "Assigned"
+        },
+        "state": {
+          "assigned": "Assigned",
+          "conflict": "Conflict"
+        },
+        "cell": {
+          "assign": "Assign",
+          "remove": "Remove",
+          "assignAria": "Assign {name} to {bot}",
+          "removeAria": "Remove {name} from {bot}",
+          "conflictHint": "This bot already has an active automatic template for this event: {name}. Pause or remove it first."
+        },
+        "assignMissing": "Assign missing ({count})",
+        "assignAllMissing": "Assign everything missing ({count})",
+        "assignToAll": "Assign to all bots",
+        "assignToBots": "Assign to bots",
+        "complete": "Complete",
+        "assignedOf": "{assigned} of {total} bots",
+        "botInactive": "Inactive",
+        "empty": {
+          "title": "The catalog is empty",
+          "description": "Create the first template or import the ones a bot already has."
+        },
+        "noBots": {
+          "title": "No bots match",
+          "description": "Change or clear the filters to see more bots."
+        },
+        "form": {
+          "subtitle": "Catalog template. Bots receive a copy when you assign it.",
+          "hours": "hours",
+          "removeVariable": "Remove variable"
+        },
+        "assign": {
+          "title": "Assign {name}",
+          "subtitle": "Bots that already have it or have a conflict cannot be selected.",
+          "selectAll": "Select all bots without it ({count})",
+          "nothingToAssign": "Every bot already has this template or has a conflict.",
+          "confirm": "Assign to {count} bots",
+          "assigning": "Assigning…"
+        },
+        "confirm": {
+          "assign": "Assign",
+          "assignAllTitle": "Assign everything missing?",
+          "assignAllMessage": "{count} template copies will be created across all bots, not only the ones visible with the current filters.",
+          "assignColumnTitle": "Assign {name} to all bots?",
+          "assignColumnMessage": "It will be copied to {count} bots that do not have it yet.",
+          "removeTitle": "Remove template from bot?",
+          "removeMessage": "{name} will be deleted from {bot}. Automatic sends that use it will stop. The catalog entry is kept.",
+          "deleteTitle": "Delete from catalog?",
+          "deleteMessage": "{name} will be removed from the catalog. Copies already assigned to bots are kept."
+        },
+        "feedback": {
+          "assigned": "{count} assigned",
+          "already": "{count} already had it",
+          "conflicts": "{count} with conflict",
+          "notFound": "{count} bots not found",
+          "saved": "Template saved.",
+          "removed": "Template removed from the bot.",
+          "deleted": "Template deleted from the catalog.",
+          "imported": "{count} added to the catalog",
+          "alreadyInCatalog": "{count} already in the catalog"
+        },
+        "import": {
+          "open": "Import from a bot",
+          "title": "Import templates from a bot",
+          "subtitle": "Copies the templates a bot already has into the catalog so you can assign them to other bots.",
+          "bot": "Source bot",
+          "inCatalog": "Already in catalog",
+          "confirm": "Import {count} templates",
+          "importing": "Importing…"
+        },
+        "uncatalogued": {
+          "notice": "{count} templates exist in bots but are not in the catalog yet. Add them to the catalog to assign them to other bots.",
+          "addAll": "Add all to catalog",
+          "add": "Add to catalog",
+          "badge": "Not in catalog",
+          "cellHint": "Add this template to the catalog to assign it."
+        }
+      },
     "testBench": {
       "title": "Test bench",
       "subtitle": "Chat with this bot using its real configuration (prompt, catalog, documents, tools). Nothing is sent over WhatsApp, no meetings or sales are created — it's a dry run.",
@@ -3021,6 +3124,9 @@
       "title": "Global dashboard",
       "subtitle": "Health and activity across every tenant on the platform.",
       "reload": "Reload",
+      "live": "Live · updated {time}",
+      "filters": "Filters",
+      "clearFilters": "Clear filters",
       "allCompanies": "All companies",
       "groupTenants": "Tenants",
       "groupActivity": "Activity",

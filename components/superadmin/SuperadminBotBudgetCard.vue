@@ -21,6 +21,8 @@ const rows = ref<BotBudgetUsage[]>([])
 const loading = ref(true)
 const error = ref<string | null>(null)
 
+const props = defineProps<{ refreshKey?: number }>()
+
 async function load(): Promise<void> {
   loading.value = true
   error.value = null
@@ -33,7 +35,19 @@ async function load(): Promise<void> {
   }
 }
 
+async function refreshSilently(): Promise<void> {
+  if (loading.value) return
+  try {
+    rows.value = await budgetUsage.list()
+    error.value = null
+  } catch {
+    return
+  }
+}
+
 onMounted(load)
+
+watch(() => props.refreshKey, () => void refreshSilently())
 
 type MeasuredRow = BotBudgetUsage & { usagePercent: number }
 
