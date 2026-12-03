@@ -17,6 +17,8 @@ const kind = computed<MessageMediaType>(() => props.message.mediaType ?? 'TEXT')
 
 const isUser = computed(() => props.message.role === 'USER')
 
+const HTTP_NOT_FOUND = 404
+
 // ── Lazy-fetched preview URL for outbound media ─────────────────────────────
 const previewUrl = ref<string | null>(null)
 const previewError = ref<string | null>(null)
@@ -37,7 +39,10 @@ async function loadPreviewUrl(): Promise<void> {
     const res = await assets.getDownloadUrl(props.botId, props.message.mediaRef)
     previewUrl.value = res.url
   } catch (err) {
-    previewError.value = (err as { message?: string }).message ?? t('admin.chat.failedToLoad')
+    const apiError = err as { status?: number, message?: string }
+    previewError.value = apiError.status === HTTP_NOT_FOUND
+      ? t('admin.chat.mediaUnavailable')
+      : apiError.message ?? t('admin.chat.failedToLoad')
   } finally {
     fetchingPreview.value = false
   }
