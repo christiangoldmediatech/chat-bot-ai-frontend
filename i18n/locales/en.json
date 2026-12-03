@@ -1613,6 +1613,7 @@
       "loading": "Loading…",
       "receivedViaWhatsapp": "Received via WhatsApp",
       "failedToLoad": "Failed to load.",
+      "mediaUnavailable": "This file is no longer available.",
       "imageFullView": "Image full view",
       "closeEsc": "Close (Esc)",
       "delivery": {
