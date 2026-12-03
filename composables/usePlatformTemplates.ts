@@ -1,6 +1,7 @@
 import type {
   AssignmentResult,
   CreatePlatformTemplateInput,
+  ImportResult,
   PlatformTemplate,
   TemplateCoverage,
   UpdatePlatformTemplateInput,
@@ -29,6 +30,8 @@ export function usePlatformTemplates() {
       api.patch<PlatformTemplate>(`${BASE}/${id}`, input),
     remove: (id: string): Promise<void> => api.delete(`${BASE}/${id}`),
     assign,
+    importFromBot: (botId: string, templateIds?: string[]): Promise<ImportResult[]> =>
+      api.post<ImportResult[]>(`${BASE}/import`, templateIds ? { botId, templateIds } : { botId }),
     removeFromBot: (tenantId: string, botId: string, templateId: string): Promise<void> =>
       api.delete(`/superadmin/companies/${tenantId}/bots/${botId}/templates/${templateId}`),
   }

@@ -38,6 +38,14 @@ export interface AssignmentResult {
   conflictingTemplateName?: string
 }
 
+export type ImportOutcome = 'IMPORTED' | 'ALREADY_IN_CATALOG'
+
+export interface ImportResult {
+  name: string
+  language: string
+  outcome: ImportOutcome
+}
+
 export interface BotTemplateSummary {
   id: string
   name: string

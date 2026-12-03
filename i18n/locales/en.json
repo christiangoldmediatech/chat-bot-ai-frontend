@@ -2984,11 +2984,9 @@
         "complete": "Complete",
         "assignedOf": "{assigned} of {total} bots",
         "botInactive": "Inactive",
-        "ownTemplates": "+{count} of its own",
-        "ownTemplatesHint": "Templates created directly in this bot that are not in the catalog.",
         "empty": {
           "title": "The catalog is empty",
-          "description": "Create the first template to assign it to your bots."
+          "description": "Create the first template or import the ones a bot already has."
         },
         "noBots": {
           "title": "No bots match",
@@ -3025,7 +3023,25 @@
           "notFound": "{count} bots not found",
           "saved": "Template saved.",
           "removed": "Template removed from the bot.",
-          "deleted": "Template deleted from the catalog."
+          "deleted": "Template deleted from the catalog.",
+          "imported": "{count} added to the catalog",
+          "alreadyInCatalog": "{count} already in the catalog"
+        },
+        "import": {
+          "open": "Import from a bot",
+          "title": "Import templates from a bot",
+          "subtitle": "Copies the templates a bot already has into the catalog so you can assign them to other bots.",
+          "bot": "Source bot",
+          "inCatalog": "Already in catalog",
+          "confirm": "Import {count} templates",
+          "importing": "Importing…"
+        },
+        "uncatalogued": {
+          "notice": "{count} templates exist in bots but are not in the catalog yet. Add them to the catalog to assign them to other bots.",
+          "addAll": "Add all to catalog",
+          "add": "Add to catalog",
+          "badge": "Not in catalog",
+          "cellHint": "Add this template to the catalog to assign it."
         }
       },
     "testBench": {
