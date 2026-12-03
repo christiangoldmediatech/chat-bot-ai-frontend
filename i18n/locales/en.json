@@ -3050,7 +3050,7 @@
       "title": "Test bench",
       "subtitle": "Chat with this bot using its real configuration (prompt, catalog, documents, tools). Nothing is sent over WhatsApp, no meetings or sales are created — it's a dry run.",
       "back": "Back to bot",
-      "reset": "Reset",
+      "newConversation": "New conversation",
       "warning": "Test mode — tool side-effects are simulated with fake data. This transcript is lost when you leave the page.",
       "processing": "The bot is processing…",
       "placeholder": "Type as if you were a customer…",

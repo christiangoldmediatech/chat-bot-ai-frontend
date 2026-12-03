@@ -3050,7 +3050,7 @@
       "title": "Banco de pruebas",
       "subtitle": "Conversa con este bot usando su configuración real (prompt, catálogo, documentos, tools). No se envía nada por WhatsApp, no se crean citas ni ventas — es una simulación.",
       "back": "Volver al bot",
-      "reset": "Reiniciar",
+      "newConversation": "Nueva conversación",
       "warning": "Modo prueba — los efectos de las tools están simulados con datos ficticios. Este historial se pierde al salir de la página.",
       "processing": "El bot está procesando…",
       "placeholder": "Escribe como si fueras un cliente…",
