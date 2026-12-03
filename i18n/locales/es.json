@@ -2945,6 +2945,106 @@
     }
   },
   "superadmin": {
+      "templates": {
+        "title": "Templates",
+        "subtitle": "Catálogo central de plantillas de WhatsApp. Asígnalas a cualquier bot de cualquier empresa y revisa cuáles tiene cada uno.",
+        "newTemplate": "Nuevo template",
+        "metaNotice": "Asignar un template solo lo registra en la plataforma. Debe estar aprobado en la cuenta de WhatsApp Business de cada empresa con el mismo nombre e idioma; de lo contrario el envío fallará.",
+        "viewLabel": "Vista",
+        "tabs": {
+          "coverage": "Cobertura",
+          "catalog": "Catálogo"
+        },
+        "filters": {
+          "tenant": "Empresa",
+          "allTenants": "Todas las empresas",
+          "search": "Buscar bot…",
+          "onlyMissing": "Solo con templates faltantes",
+        "clear": "Limpiar filtros"
+        },
+        "columns": {
+          "bot": "Bot",
+          "template": "Template",
+          "assigned": "Asignado"
+        },
+        "state": {
+          "assigned": "Asignado",
+          "conflict": "Conflicto"
+        },
+        "cell": {
+          "assign": "Asignar",
+          "remove": "Quitar",
+          "assignAria": "Asignar {name} a {bot}",
+          "removeAria": "Quitar {name} de {bot}",
+          "conflictHint": "Este bot ya tiene un template automático activo para este evento: {name}. Primero páusalo o quítalo."
+        },
+        "assignMissing": "Asignar faltantes ({count})",
+        "assignAllMissing": "Asignar todo lo que falta ({count})",
+        "assignToAll": "Asignar a todos los bots",
+        "assignToBots": "Asignar a bots",
+        "complete": "Completo",
+        "assignedOf": "{assigned} de {total} bots",
+        "botInactive": "Inactivo",
+        "empty": {
+          "title": "El catálogo está vacío",
+          "description": "Crea el primer template o importa los que ya tiene un bot."
+        },
+        "noBots": {
+          "title": "Ningún bot coincide",
+          "description": "Cambia o limpia los filtros para ver más bots."
+        },
+        "form": {
+          "subtitle": "Template del catálogo. Los bots reciben una copia al asignarlo.",
+          "hours": "horas",
+          "removeVariable": "Quitar variable"
+        },
+        "assign": {
+          "title": "Asignar {name}",
+          "subtitle": "Los bots que ya lo tienen o tienen un conflicto no se pueden seleccionar.",
+          "selectAll": "Seleccionar todos los bots que no lo tienen ({count})",
+          "nothingToAssign": "Todos los bots ya tienen este template o tienen un conflicto.",
+          "confirm": "Asignar a {count} bots",
+          "assigning": "Asignando…"
+        },
+        "confirm": {
+          "assign": "Asignar",
+          "assignAllTitle": "¿Asignar todo lo que falta?",
+          "assignAllMessage": "Se crearán {count} copias de templates en todos los bots, no solo en los visibles con los filtros actuales.",
+          "assignColumnTitle": "¿Asignar {name} a todos los bots?",
+          "assignColumnMessage": "Se copiará a {count} bots que todavía no lo tienen.",
+          "removeTitle": "¿Quitar el template del bot?",
+          "removeMessage": "{name} se eliminará de {bot}. Los envíos automáticos que lo usan dejarán de funcionar. La entrada del catálogo se mantiene.",
+          "deleteTitle": "¿Eliminar del catálogo?",
+          "deleteMessage": "{name} se quitará del catálogo. Las copias ya asignadas a los bots se mantienen."
+        },
+        "feedback": {
+          "assigned": "{count} asignados",
+          "already": "{count} ya lo tenían",
+          "conflicts": "{count} con conflicto",
+          "notFound": "{count} bots no encontrados",
+          "saved": "Template guardado.",
+          "removed": "Template quitado del bot.",
+          "deleted": "Template eliminado del catálogo.",
+          "imported": "{count} agregados al catálogo",
+          "alreadyInCatalog": "{count} ya estaban en el catálogo"
+        },
+        "import": {
+          "open": "Importar desde un bot",
+          "title": "Importar templates desde un bot",
+          "subtitle": "Copia al catálogo los templates que ya tiene un bot para poder asignarlos a los demás.",
+          "bot": "Bot de origen",
+          "inCatalog": "Ya está en el catálogo",
+          "confirm": "Importar {count} templates",
+          "importing": "Importando…"
+        },
+        "uncatalogued": {
+          "notice": "{count} templates existen en bots pero todavía no están en el catálogo. Agrégalos al catálogo para asignarlos a otros bots.",
+          "addAll": "Agregar todos al catálogo",
+          "add": "Agregar al catálogo",
+          "badge": "Fuera del catálogo",
+          "cellHint": "Agrega este template al catálogo para poder asignarlo."
+        }
+      },
     "testBench": {
       "title": "Banco de pruebas",
       "subtitle": "Conversa con este bot usando su configuración real (prompt, catálogo, documentos, tools). No se envía nada por WhatsApp, no se crean citas ni ventas — es una simulación.",
