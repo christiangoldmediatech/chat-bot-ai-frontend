@@ -2959,7 +2959,8 @@
           "tenant": "Company",
           "allTenants": "All companies",
           "search": "Search bot…",
-          "onlyMissing": "Only with missing templates"
+          "onlyMissing": "Only with missing templates",
+        "clear": "Clear filters"
         },
         "columns": {
           "bot": "Bot",

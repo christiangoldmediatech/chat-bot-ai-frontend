@@ -474,7 +474,7 @@ await load()
             class="rounded-xl px-2.5 py-1.5 text-xs font-medium text-white/90 hover:bg-white/15 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             @click="clearFilters"
           >
-            {{ $t('superadmin.dashboard.clearFilters') }}
+            {{ $t('superadmin.templates.filters.clear') }}
           </button>
           <button
             type="button"
