@@ -130,6 +130,7 @@ async function refreshDashboard(): Promise<boolean> {
 
 const { lastRefreshedAt, refreshing, refreshNow } = useLiveRefresh(refreshDashboard)
 
+const ACTIVITY_INTERVALS = ['day', 'month', 'year'] as const
 const DEFAULT_ACTIVITY_INTERVAL = 'day'
 
 const filtersAreDefault = computed(() =>
@@ -439,57 +440,34 @@ await load()
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <label class="text-[10px] uppercase tracking-wider font-semibold text-slate-200/85">
-          {{ $t('admin.dashboard.sections.groupBy') }}
-        </label>
-        <select
-          v-model="activityInterval"
-          class="rounded-lg border border-white/30 bg-white px-2 py-1.5 text-xs text-slate-900 shadow-sm"
-        >
-          <option value="day">{{ $t('admin.dashboard.interval.day') }}</option>
-          <option value="month">{{ $t('admin.dashboard.interval.month') }}</option>
-          <option value="year">{{ $t('admin.dashboard.interval.year') }}</option>
-        </select>
-        <DashboardRangePicker ref="rangePicker" v-model="range" />
-        <button
-          v-if="!filtersAreDefault"
-          type="button"
-          class="inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-2.5 py-1.5 text-xs font-medium text-slate-100 hover:bg-white/20 transition"
-          @click="clearFilters"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-          {{ $t('superadmin.dashboard.clearFilters') }}
-        </button>
         <span
           v-if="lastRefreshedLabel"
-          class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-1 text-[10px] font-semibold text-emerald-200 ring-1 ring-emerald-400/30 tabular-nums"
+          class="inline-flex items-center gap-2 rounded-full bg-slate-950/30 px-3 py-1.5 text-[11px] font-medium text-white ring-1 ring-white/15 tabular-nums"
           role="status"
         >
-          <span class="relative flex size-1.5" aria-hidden="true">
-            <span class="absolute inline-flex size-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
-            <span class="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
+          <span class="relative flex size-2" aria-hidden="true">
+            <span class="absolute inline-flex size-full rounded-full bg-success-400 opacity-75 motion-safe:animate-ping" />
+            <span class="relative inline-flex size-2 rounded-full bg-success-400" />
           </span>
           {{ $t('superadmin.dashboard.live', { time: lastRefreshedLabel }) }}
         </span>
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-60 transition"
+          class="inline-flex size-9 items-center justify-center rounded-xl bg-slate-950/25 text-white ring-1 ring-white/20 hover:bg-slate-950/40 disabled:opacity-60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           :disabled="loading || refreshing"
+          :title="$t('superadmin.dashboard.reload')"
+          :aria-label="$t('superadmin.dashboard.reload')"
           @click="refreshNow()"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" :class="loading || refreshing ? 'animate-spin' : ''" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" :class="loading || refreshing ? 'animate-spin' : ''" aria-hidden="true">
             <polyline points="23 4 23 10 17 10" />
             <polyline points="1 20 1 14 7 14" />
             <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
           </svg>
-          {{ $t('superadmin.dashboard.reload') }}
         </button>
         <NuxtLink
           to="/superadmin/companies"
-          class="inline-flex items-center gap-1.5 rounded-xl bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 hover:bg-slate-100 transition"
+          class="inline-flex h-9 items-center gap-1.5 rounded-xl bg-white px-3 text-xs font-semibold text-slate-900 shadow-sm hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           {{ $t('superadmin.dashboard.allCompanies') }}
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3" aria-hidden="true">
@@ -499,6 +477,55 @@ await load()
         </NuxtLink>
       </div>
     </header>
+
+    <section
+      class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-white/10 p-2 ring-1 ring-white/20 backdrop-blur-xl shrink-0"
+      :aria-label="$t('superadmin.dashboard.filters')"
+    >
+      <div class="flex items-center gap-2">
+        <span id="superadmin-group-by-label" class="pl-1 text-[10px] font-semibold uppercase tracking-wider text-white/75">
+          {{ $t('admin.dashboard.sections.groupBy') }}
+        </span>
+        <div
+          class="inline-flex rounded-xl bg-slate-950/25 p-1 text-xs ring-1 ring-white/20"
+          role="group"
+          aria-labelledby="superadmin-group-by-label"
+        >
+          <button
+            v-for="option in ACTIVITY_INTERVALS"
+            :key="option"
+            type="button"
+            class="px-3 py-1.5 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            :class="activityInterval === option
+              ? 'bg-white text-slate-900 shadow-sm'
+              : 'text-white/85 hover:bg-white/15 hover:text-white'"
+            :aria-pressed="activityInterval === option"
+            @click="activityInterval = option"
+          >
+            {{ $t(`admin.dashboard.interval.${option}`) }}
+          </button>
+        </div>
+      </div>
+      <span class="hidden h-6 w-px bg-white/20 md:block" aria-hidden="true" />
+      <div class="flex items-center gap-2">
+        <span class="pl-1 text-[10px] font-semibold uppercase tracking-wider text-white/75">
+          {{ $t('admin.dashboard.range.label') }}
+        </span>
+        <DashboardRangePicker ref="rangePicker" v-model="range" tone="dark" />
+      </div>
+      <button
+        v-if="!filtersAreDefault"
+        type="button"
+        class="ml-auto inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium text-white/90 hover:bg-white/15 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        @click="clearFilters"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+        {{ $t('superadmin.dashboard.clearFilters') }}
+      </button>
+    </section>
 
     <p v-if="error" class="mt-2 rounded-xl border border-danger-800 bg-danger-950/80 p-2 text-xs text-danger-300 shrink-0">
       {{ error }}

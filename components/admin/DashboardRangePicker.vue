@@ -3,15 +3,48 @@ type Preset = 'today' | '7d' | '30d' | '90d' | 'custom'
 
 const DEFAULT_PRESET: Preset = '30d'
 
-const props = defineProps<{
+const ROLLING_PRESETS: { key: Preset, label: string }[] = [
+  { key: 'today', label: 'admin.dashboard.range.today' },
+  { key: '7d', label: 'admin.dashboard.range.d7' },
+  { key: '30d', label: 'admin.dashboard.range.d30' },
+  { key: '90d', label: 'admin.dashboard.range.d90' },
+]
+
+const TONE_STYLES = {
+  light: {
+    group: 'border border-slate-200 bg-white',
+    active: 'bg-slate-900 text-white shadow-sm',
+    idle: 'text-slate-600 hover:bg-slate-100',
+    customActive: 'border-slate-900',
+    input: 'text-slate-700',
+    separator: 'text-slate-400',
+    apply: 'bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-40',
+    focus: 'focus-visible:ring-slate-900',
+  },
+  dark: {
+    group: 'bg-slate-950/25 ring-1 ring-white/20',
+    active: 'bg-white text-slate-900 shadow-sm',
+    idle: 'text-white/85 hover:bg-white/15 hover:text-white',
+    customActive: 'ring-white/70',
+    input: 'text-white [color-scheme:dark]',
+    separator: 'text-white/60',
+    apply: 'bg-white text-slate-900 hover:bg-slate-100 disabled:bg-white/20 disabled:text-white/60',
+    focus: 'focus-visible:ring-white',
+  },
+} as const
+
+const props = withDefaults(defineProps<{
   modelValue: { from: string; to: string }
-}>()
+  tone?: 'light' | 'dark'
+}>(), { tone: 'light' })
 const emit = defineEmits<{
   'update:modelValue': [v: { from: string; to: string }]
 }>()
 
 const route = useRoute()
 const router = useRouter()
+
+const styles = computed(() => TONE_STYLES[props.tone])
 
 const preset = ref<Preset>((route.query.preset as Preset) || DEFAULT_PRESET)
 const customFrom = ref('')
@@ -134,38 +167,49 @@ onMounted(() => {
 
 <template>
   <div class="flex flex-wrap items-center gap-2">
-    <div class="inline-flex rounded-xl border border-slate-200 bg-white backdrop-blur-md p-1 text-xs">
+    <div
+      class="inline-flex rounded-xl p-1 text-xs"
+      :class="styles.group"
+      role="group"
+      :aria-label="$t('admin.dashboard.range.label')"
+    >
       <button
-        v-for="p in (['today', '7d', '30d', '90d'] as Preset[])"
-        :key="p"
+        v-for="p in ROLLING_PRESETS"
+        :key="p.key"
         type="button"
-        class="px-3 py-1.5 rounded-lg transition font-medium"
-        :class="preset === p
-          ? 'bg-slate-900 text-white shadow-sm'
-          : 'text-slate-600 hover:bg-slate-100'"
-        @click="apply(p)"
+        class="px-3 py-1.5 rounded-lg transition-colors font-medium focus-visible:outline-none focus-visible:ring-2"
+        :class="[styles.focus, preset === p.key ? styles.active : styles.idle]"
+        :aria-pressed="preset === p.key"
+        @click="apply(p.key)"
       >
-        {{ p === 'today' ? $t('admin.dashboard.range.today')
-          : p === '7d' ? $t('admin.dashboard.range.d7')
-          : p === '30d' ? $t('admin.dashboard.range.d30')
-          : $t('admin.dashboard.range.d90') }}
+        {{ $t(p.label) }}
       </button>
     </div>
-    <div class="flex items-center gap-1">
+    <div
+      class="inline-flex items-center gap-1 rounded-xl p-1 text-xs transition-colors"
+      :class="[styles.group, preset === 'custom' ? styles.customActive : '']"
+    >
       <input
         v-model="customFrom"
         type="date"
-        class="rounded-lg border border-slate-200 bg-white backdrop-blur-md px-2 py-1.5 text-xs"
+        class="rounded-lg bg-transparent px-2 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2"
+        :class="[styles.input, styles.focus]"
+        :max="customTo || undefined"
+        :aria-label="$t('admin.dashboard.range.from')"
       >
-      <span class="text-xs text-white/60">→</span>
+      <span class="text-xs" :class="styles.separator" aria-hidden="true">→</span>
       <input
         v-model="customTo"
         type="date"
-        class="rounded-lg border border-slate-200 bg-white backdrop-blur-md px-2 py-1.5 text-xs"
+        class="rounded-lg bg-transparent px-2 py-1.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2"
+        :class="[styles.input, styles.focus]"
+        :min="customFrom || undefined"
+        :aria-label="$t('admin.dashboard.range.to')"
       >
       <button
         type="button"
-        class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-40"
+        class="rounded-lg px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2"
+        :class="[styles.apply, styles.focus]"
         :disabled="!customFrom || !customTo"
         @click="apply('custom')"
       >
