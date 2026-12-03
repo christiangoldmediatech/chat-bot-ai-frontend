@@ -99,6 +99,7 @@ function reset(): void {
   lastResponse.value = null
   error.value = null
   draft.value = ''
+  showPromptPreview.value = false
 }
 
 function onKey(ev: KeyboardEvent): void {
@@ -125,14 +126,14 @@ function onKey(ev: KeyboardEvent): void {
       <button
         type="button"
         class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-ink-card/60 backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-pearl hover:bg-ink-cardHi/60 hover:border-halo-line transition disabled:opacity-60"
-        :disabled="history.length === 0 && !lastResponse"
+        :disabled="loading"
         @click="reset"
       >
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
-          <polyline points="1 4 1 10 7 10" />
-          <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
         </svg>
-        {{ $t('superadmin.testBench.reset') }}
+        {{ $t('superadmin.testBench.newConversation') }}
       </button>
     </div>
 
