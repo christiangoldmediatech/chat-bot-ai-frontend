@@ -3022,6 +3022,7 @@
       "subtitle": "Health and activity across every tenant on the platform.",
       "reload": "Reload",
       "live": "Live · updated {time}",
+      "clearFilters": "Clear filters",
       "allCompanies": "All companies",
       "groupTenants": "Tenants",
       "groupActivity": "Activity",

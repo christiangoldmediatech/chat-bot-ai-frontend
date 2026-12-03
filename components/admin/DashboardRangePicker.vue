@@ -1,6 +1,8 @@
 <script setup lang="ts">
 type Preset = 'today' | '7d' | '30d' | '90d' | 'custom'
 
+const DEFAULT_PRESET: Preset = '30d'
+
 const props = defineProps<{
   modelValue: { from: string; to: string }
 }>()
@@ -11,7 +13,7 @@ const emit = defineEmits<{
 const route = useRoute()
 const router = useRouter()
 
-const preset = ref<Preset>((route.query.preset as Preset) || '30d')
+const preset = ref<Preset>((route.query.preset as Preset) || DEFAULT_PRESET)
 const customFrom = ref('')
 const customTo = ref('')
 
@@ -102,7 +104,15 @@ function syncRollingRange(): boolean {
   return true
 }
 
-defineExpose({ syncRollingRange })
+const isDefault = computed(() => preset.value === DEFAULT_PRESET)
+
+function reset(): void {
+  customFrom.value = ''
+  customTo.value = ''
+  apply(DEFAULT_PRESET)
+}
+
+defineExpose({ syncRollingRange, isDefault, reset })
 
 onMounted(() => {
   const q = route.query

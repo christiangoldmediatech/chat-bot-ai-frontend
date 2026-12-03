@@ -55,7 +55,11 @@ const bottomTab = ref<'bots' | 'tenants'>('bots')
 const byTenant = ref<PlatformByTenantRow[]>([])
 const byBot = ref<PlatformByBotRow[]>([])
 const platformLoading = ref(true)
-const rangePicker = ref<{ syncRollingRange: () => boolean } | null>(null)
+const rangePicker = ref<{
+  syncRollingRange: () => boolean
+  isDefault: boolean
+  reset: () => void
+} | null>(null)
 const childRefreshKey = ref(0)
 let platformRequestId = 0
 
@@ -125,6 +129,17 @@ async function refreshDashboard(): Promise<boolean> {
 }
 
 const { lastRefreshedAt, refreshing, refreshNow } = useLiveRefresh(refreshDashboard)
+
+const DEFAULT_ACTIVITY_INTERVAL = 'day'
+
+const filtersAreDefault = computed(() =>
+  (rangePicker.value?.isDefault ?? true) && activityInterval.value === DEFAULT_ACTIVITY_INTERVAL,
+)
+
+function clearFilters(): void {
+  activityInterval.value = DEFAULT_ACTIVITY_INTERVAL
+  rangePicker.value?.reset()
+}
 
 const lastRefreshedLabel = computed(() =>
   lastRefreshedAt.value === null
@@ -436,6 +451,18 @@ await load()
           <option value="year">{{ $t('admin.dashboard.interval.year') }}</option>
         </select>
         <DashboardRangePicker ref="rangePicker" v-model="range" />
+        <button
+          v-if="!filtersAreDefault"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-2.5 py-1.5 text-xs font-medium text-slate-100 hover:bg-white/20 transition"
+          @click="clearFilters"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+          {{ $t('superadmin.dashboard.clearFilters') }}
+        </button>
         <span
           v-if="lastRefreshedLabel"
           class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-1 text-[10px] font-semibold text-emerald-200 ring-1 ring-emerald-400/30 tabular-nums"

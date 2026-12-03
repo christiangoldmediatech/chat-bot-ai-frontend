@@ -3022,6 +3022,7 @@
       "subtitle": "Salud y actividad en todos los tenants de la plataforma.",
       "reload": "Recargar",
       "live": "En vivo · actualizado {time}",
+      "clearFilters": "Limpiar filtros",
       "allCompanies": "Todas las empresas",
       "groupTenants": "Tenants",
       "groupActivity": "Actividad",
