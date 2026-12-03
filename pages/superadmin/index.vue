@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { DateTime } from 'luxon'
 import type { ApiError } from '~/types/api'
 import type {
   MetricsSummaryResponse,
@@ -18,6 +19,7 @@ const { superadminSummary } = useDashboard()
 const metrics = usePlatformDashboardMetrics()
 const { full, percent } = useDateFormat()
 const { t } = useI18n()
+const businessTimezone = useBusinessTimezone()
 
 const data = ref<SuperadminDashboardSummary | null>(null)
 const loading = ref(true)
@@ -53,6 +55,13 @@ const bottomTab = ref<'bots' | 'tenants'>('bots')
 const byTenant = ref<PlatformByTenantRow[]>([])
 const byBot = ref<PlatformByBotRow[]>([])
 const platformLoading = ref(true)
+const rangePicker = ref<{
+  syncRollingRange: () => boolean
+  isDefault: boolean
+  reset: () => void
+} | null>(null)
+const childRefreshKey = ref(0)
+let platformRequestId = 0
 
 async function load(): Promise<void> {
   loading.value = true
@@ -66,8 +75,18 @@ async function load(): Promise<void> {
   }
 }
 
-async function loadPlatform(): Promise<void> {
-  if (!range.value.from || !range.value.to) return
+async function refreshSummarySilently(): Promise<boolean> {
+  try {
+    data.value = await superadminSummary()
+    return true
+  } catch {
+    return false
+  }
+}
+
+async function loadPlatform(silent = false): Promise<boolean> {
+  if (!range.value.from || !range.value.to) return false
+  const requestId = ++platformRequestId
   platformLoading.value = true
   try {
     const q = { ...range.value, interval: activityInterval.value }
@@ -80,6 +99,7 @@ async function loadPlatform(): Promise<void> {
       metrics.byTenant(range.value),
       metrics.byBot(range.value),
     ])
+    if (requestId !== platformRequestId) return false
     platformSummary.value = s
     platformConvSeries.value = conv
     platformLeadSeries.value = leads
@@ -87,12 +107,48 @@ async function loadPlatform(): Promise<void> {
     platformMeetingsSeries.value = meets
     byTenant.value = byT.rows
     byBot.value = byB.rows
+    return true
   } catch (err) {
-    error.value = (err as ApiError).message
+    if (!silent && requestId === platformRequestId) error.value = (err as ApiError).message
+    return false
   } finally {
-    platformLoading.value = false
+    if (requestId === platformRequestId) platformLoading.value = false
   }
 }
+
+async function refreshDashboard(): Promise<boolean> {
+  if (loading.value) return false
+  const rangeMoved = rangePicker.value?.syncRollingRange() ?? false
+  childRefreshKey.value += 1
+  const [summaryOk, platformOk] = await Promise.all([
+    refreshSummarySilently(),
+    rangeMoved ? Promise.resolve(true) : loadPlatform(true),
+  ])
+  if (summaryOk && platformOk) error.value = null
+  return summaryOk && platformOk
+}
+
+const { lastRefreshedAt, refreshing, refreshNow } = useLiveRefresh(refreshDashboard)
+
+const ACTIVITY_INTERVALS = ['day', 'month', 'year'] as const
+const DEFAULT_ACTIVITY_INTERVAL = 'day'
+
+const filtersAreDefault = computed(() =>
+  (rangePicker.value?.isDefault ?? true) && activityInterval.value === DEFAULT_ACTIVITY_INTERVAL,
+)
+
+function clearFilters(): void {
+  activityInterval.value = DEFAULT_ACTIVITY_INTERVAL
+  rangePicker.value?.reset()
+}
+
+const lastRefreshedLabel = computed(() =>
+  lastRefreshedAt.value === null
+    ? ''
+    : DateTime.fromMillis(lastRefreshedAt.value)
+        .setZone(unref(businessTimezone))
+        .toFormat('HH:mm:ss'),
+)
 
 watch(
   () => JSON.stringify(range.value) + activityInterval.value,
@@ -384,34 +440,34 @@ await load()
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <label class="text-[10px] uppercase tracking-wider font-semibold text-slate-200/85">
-          {{ $t('admin.dashboard.sections.groupBy') }}
-        </label>
-        <select
-          v-model="activityInterval"
-          class="rounded-lg border border-white/30 bg-white px-2 py-1.5 text-xs text-slate-900 shadow-sm"
+        <span
+          v-if="lastRefreshedLabel"
+          class="inline-flex items-center gap-2 rounded-full bg-slate-950/30 px-3 py-1.5 text-[11px] font-medium text-white ring-1 ring-white/15 tabular-nums"
+          role="status"
         >
-          <option value="day">{{ $t('admin.dashboard.interval.day') }}</option>
-          <option value="month">{{ $t('admin.dashboard.interval.month') }}</option>
-          <option value="year">{{ $t('admin.dashboard.interval.year') }}</option>
-        </select>
-        <DashboardRangePicker v-model="range" />
+          <span class="relative flex size-2" aria-hidden="true">
+            <span class="absolute inline-flex size-full rounded-full bg-success-400 opacity-75 motion-safe:animate-ping" />
+            <span class="relative inline-flex size-2 rounded-full bg-success-400" />
+          </span>
+          {{ $t('superadmin.dashboard.live', { time: lastRefreshedLabel }) }}
+        </span>
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-60 transition"
-          :disabled="loading"
-          @click="load"
+          class="inline-flex size-9 items-center justify-center rounded-xl bg-slate-950/25 text-white ring-1 ring-white/20 hover:bg-slate-950/40 disabled:opacity-60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          :disabled="loading || refreshing"
+          :title="$t('superadmin.dashboard.reload')"
+          :aria-label="$t('superadmin.dashboard.reload')"
+          @click="refreshNow()"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" :class="loading ? 'animate-spin' : ''" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" :class="loading || refreshing ? 'animate-spin' : ''" aria-hidden="true">
             <polyline points="23 4 23 10 17 10" />
             <polyline points="1 20 1 14 7 14" />
             <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
           </svg>
-          {{ $t('superadmin.dashboard.reload') }}
         </button>
         <NuxtLink
           to="/superadmin/companies"
-          class="inline-flex items-center gap-1.5 rounded-xl bg-white px-2.5 py-1.5 text-xs font-medium text-slate-900 hover:bg-slate-100 transition"
+          class="inline-flex h-9 items-center gap-1.5 rounded-xl bg-white px-3 text-xs font-semibold text-slate-900 shadow-sm hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           {{ $t('superadmin.dashboard.allCompanies') }}
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3" aria-hidden="true">
@@ -422,6 +478,55 @@ await load()
       </div>
     </header>
 
+    <section
+      class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl bg-white/10 p-2 ring-1 ring-white/20 backdrop-blur-xl shrink-0"
+      :aria-label="$t('superadmin.dashboard.filters')"
+    >
+      <div class="flex items-center gap-2">
+        <span id="superadmin-group-by-label" class="pl-1 text-[10px] font-semibold uppercase tracking-wider text-white/75">
+          {{ $t('admin.dashboard.sections.groupBy') }}
+        </span>
+        <div
+          class="inline-flex rounded-xl bg-slate-950/25 p-1 text-xs ring-1 ring-white/20"
+          role="group"
+          aria-labelledby="superadmin-group-by-label"
+        >
+          <button
+            v-for="option in ACTIVITY_INTERVALS"
+            :key="option"
+            type="button"
+            class="px-3 py-1.5 rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            :class="activityInterval === option
+              ? 'bg-white text-slate-900 shadow-sm'
+              : 'text-white/85 hover:bg-white/15 hover:text-white'"
+            :aria-pressed="activityInterval === option"
+            @click="activityInterval = option"
+          >
+            {{ $t(`admin.dashboard.interval.${option}`) }}
+          </button>
+        </div>
+      </div>
+      <span class="hidden h-6 w-px bg-white/20 md:block" aria-hidden="true" />
+      <div class="flex items-center gap-2">
+        <span class="pl-1 text-[10px] font-semibold uppercase tracking-wider text-white/75">
+          {{ $t('admin.dashboard.range.label') }}
+        </span>
+        <DashboardRangePicker ref="rangePicker" v-model="range" tone="dark" />
+      </div>
+      <button
+        v-if="!filtersAreDefault"
+        type="button"
+        class="ml-auto inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium text-white/90 hover:bg-white/15 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        @click="clearFilters"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+        {{ $t('superadmin.dashboard.clearFilters') }}
+      </button>
+    </section>
+
     <p v-if="error" class="mt-2 rounded-xl border border-danger-800 bg-danger-950/80 p-2 text-xs text-danger-300 shrink-0">
       {{ error }}
     </p>
@@ -431,7 +536,7 @@ await load()
     <div v-else-if="data" class="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-12 lg:flex-1 lg:min-h-0">
       <div class="lg:col-span-8 lg:min-h-0 lg:overflow-y-auto lg:pr-1 lg:grid lg:grid-rows-[420px_320px_minmax(320px,1fr)] flex flex-col gap-3">
         <div class="h-[420px] lg:h-full lg:min-h-0">
-          <SuperadminBotBudgetCard />
+          <SuperadminBotBudgetCard :refresh-key="childRefreshKey" />
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 lg:h-[320px] lg:min-h-[320px] lg:overflow-hidden">
