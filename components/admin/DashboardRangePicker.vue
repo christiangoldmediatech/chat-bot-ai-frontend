@@ -94,6 +94,16 @@ function apply(p: Preset): void {
   })
 }
 
+function syncRollingRange(): boolean {
+  if (preset.value === 'custom') return false
+  const next = computeRange(preset.value)
+  if (next.from === props.modelValue.from && next.to === props.modelValue.to) return false
+  apply(preset.value)
+  return true
+}
+
+defineExpose({ syncRollingRange })
+
 onMounted(() => {
   const q = route.query
   if (q.from && q.to) {

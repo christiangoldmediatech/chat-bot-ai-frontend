@@ -3021,6 +3021,7 @@
       "title": "Panel global",
       "subtitle": "Salud y actividad en todos los tenants de la plataforma.",
       "reload": "Recargar",
+      "live": "En vivo · actualizado {time}",
       "allCompanies": "Todas las empresas",
       "groupTenants": "Tenants",
       "groupActivity": "Actividad",

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { DateTime } from 'luxon'
 import type { ApiError } from '~/types/api'
 import type {
   MetricsSummaryResponse,
@@ -18,6 +19,7 @@ const { superadminSummary } = useDashboard()
 const metrics = usePlatformDashboardMetrics()
 const { full, percent } = useDateFormat()
 const { t } = useI18n()
+const businessTimezone = useBusinessTimezone()
 
 const data = ref<SuperadminDashboardSummary | null>(null)
 const loading = ref(true)
@@ -53,6 +55,9 @@ const bottomTab = ref<'bots' | 'tenants'>('bots')
 const byTenant = ref<PlatformByTenantRow[]>([])
 const byBot = ref<PlatformByBotRow[]>([])
 const platformLoading = ref(true)
+const rangePicker = ref<{ syncRollingRange: () => boolean } | null>(null)
+const childRefreshKey = ref(0)
+let platformRequestId = 0
 
 async function load(): Promise<void> {
   loading.value = true
@@ -66,8 +71,18 @@ async function load(): Promise<void> {
   }
 }
 
-async function loadPlatform(): Promise<void> {
-  if (!range.value.from || !range.value.to) return
+async function refreshSummarySilently(): Promise<boolean> {
+  try {
+    data.value = await superadminSummary()
+    return true
+  } catch {
+    return false
+  }
+}
+
+async function loadPlatform(silent = false): Promise<boolean> {
+  if (!range.value.from || !range.value.to) return false
+  const requestId = ++platformRequestId
   platformLoading.value = true
   try {
     const q = { ...range.value, interval: activityInterval.value }
@@ -80,6 +95,7 @@ async function loadPlatform(): Promise<void> {
       metrics.byTenant(range.value),
       metrics.byBot(range.value),
     ])
+    if (requestId !== platformRequestId) return false
     platformSummary.value = s
     platformConvSeries.value = conv
     platformLeadSeries.value = leads
@@ -87,12 +103,36 @@ async function loadPlatform(): Promise<void> {
     platformMeetingsSeries.value = meets
     byTenant.value = byT.rows
     byBot.value = byB.rows
+    return true
   } catch (err) {
-    error.value = (err as ApiError).message
+    if (!silent && requestId === platformRequestId) error.value = (err as ApiError).message
+    return false
   } finally {
-    platformLoading.value = false
+    if (requestId === platformRequestId) platformLoading.value = false
   }
 }
+
+async function refreshDashboard(): Promise<boolean> {
+  if (loading.value) return false
+  const rangeMoved = rangePicker.value?.syncRollingRange() ?? false
+  childRefreshKey.value += 1
+  const [summaryOk, platformOk] = await Promise.all([
+    refreshSummarySilently(),
+    rangeMoved ? Promise.resolve(true) : loadPlatform(true),
+  ])
+  if (summaryOk && platformOk) error.value = null
+  return summaryOk && platformOk
+}
+
+const { lastRefreshedAt, refreshing, refreshNow } = useLiveRefresh(refreshDashboard)
+
+const lastRefreshedLabel = computed(() =>
+  lastRefreshedAt.value === null
+    ? ''
+    : DateTime.fromMillis(lastRefreshedAt.value)
+        .setZone(unref(businessTimezone))
+        .toFormat('HH:mm:ss'),
+)
 
 watch(
   () => JSON.stringify(range.value) + activityInterval.value,
@@ -395,14 +435,25 @@ await load()
           <option value="month">{{ $t('admin.dashboard.interval.month') }}</option>
           <option value="year">{{ $t('admin.dashboard.interval.year') }}</option>
         </select>
-        <DashboardRangePicker v-model="range" />
+        <DashboardRangePicker ref="rangePicker" v-model="range" />
+        <span
+          v-if="lastRefreshedLabel"
+          class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-1 text-[10px] font-semibold text-emerald-200 ring-1 ring-emerald-400/30 tabular-nums"
+          role="status"
+        >
+          <span class="relative flex size-1.5" aria-hidden="true">
+            <span class="absolute inline-flex size-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
+            <span class="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
+          </span>
+          {{ $t('superadmin.dashboard.live', { time: lastRefreshedLabel }) }}
+        </span>
         <button
           type="button"
           class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-60 transition"
-          :disabled="loading"
-          @click="load"
+          :disabled="loading || refreshing"
+          @click="refreshNow()"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" :class="loading ? 'animate-spin' : ''" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" :class="loading || refreshing ? 'animate-spin' : ''" aria-hidden="true">
             <polyline points="23 4 23 10 17 10" />
             <polyline points="1 20 1 14 7 14" />
             <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
@@ -431,7 +482,7 @@ await load()
     <div v-else-if="data" class="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-12 lg:flex-1 lg:min-h-0">
       <div class="lg:col-span-8 lg:min-h-0 lg:overflow-y-auto lg:pr-1 lg:grid lg:grid-rows-[420px_320px_minmax(320px,1fr)] flex flex-col gap-3">
         <div class="h-[420px] lg:h-full lg:min-h-0">
-          <SuperadminBotBudgetCard />
+          <SuperadminBotBudgetCard :refresh-key="childRefreshKey" />
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 lg:h-[320px] lg:min-h-[320px] lg:overflow-hidden">
