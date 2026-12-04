@@ -13,9 +13,6 @@ import type {
  * Without `tenantId` → owner / tenant admin (`/leads`).
  * With `tenantId` → superadmin per-company drill-down
  *   (`/superadmin/companies/:tenantId/leads`).
- *
- * The cross-tenant superadmin global view (`/superadmin/leads`) is a
- * separate composable concern — added in Phase 4.
  */
 export function useLeads(tenantId?: string) {
   const api = useApi()
@@ -165,87 +162,5 @@ export function useLeads(tenantId?: string) {
         `${base}/backfill-crm${botId ? `?botId=${botId}` : ''}`,
         {},
       ),
-  }
-}
-
-/**
- * Cross-tenant leads list — only available to platform superadmins. Backed
- * by `GET /superadmin/leads` which bypasses tenant scoping. Use this for
- * the global view; for per-company drill-down, prefer `useLeads(tenantId)`
- * which goes through the tenant-scoped Prisma proxy.
- */
-export interface GlobalLeadFilters {
-  tenantId?: string
-  status?: import('~/types/lead').LeadStatus
-  interest?: import('~/types/lead').LeadInterest
-  botId?: string
-  hasCrm?: boolean
-}
-
-export interface GlobalLeadsListOptions extends GlobalLeadFilters {
-  search?: string
-  page?: number
-  pageSize?: number
-}
-
-export function useSuperadminLeads() {
-  const api = useApi()
-
-  return {
-    /**
-     * Cross-tenant paginated list. The global /superadmin/leads page uses
-     * this with a `pageSize` of 50 so the most recent leads always show
-     * up first regardless of how many leads exist platform-wide.
-     */
-    listPaginated: (opts: GlobalLeadsListOptions = {}): Promise<import('~/types/lead').PaginatedLeads> => {
-      const query: Record<string, unknown> = {}
-      if (opts.tenantId) query.tenantId = opts.tenantId
-      if (opts.status) query.status = opts.status
-      if (opts.interest) query.interest = opts.interest
-      if (opts.botId) query.botId = opts.botId
-      if (opts.hasCrm !== undefined) query.hasCrm = opts.hasCrm
-      if (opts.search) query.search = opts.search
-      if (opts.page !== undefined) query.page = opts.page
-      if (opts.pageSize !== undefined) query.pageSize = opts.pageSize
-      return api.get<import('~/types/lead').PaginatedLeads>(
-        '/superadmin/leads',
-        Object.keys(query).length > 0 ? { query } : undefined,
-      )
-    },
-
-    /**
-     * Cross-tenant single-lead detail. Lets the superadmin open any lead
-     * by id without first knowing its tenantId.
-     */
-    get: (id: string): Promise<import('~/types/lead').LeadDetail> =>
-      api.get<import('~/types/lead').LeadDetail>(`/superadmin/leads/${id}`),
-
-    /** Cross-tenant update (status / note / name / email). */
-    update: (
-      id: string,
-      payload: import('~/types/lead').UpdateLeadPayload,
-    ): Promise<import('~/types/lead').Lead> =>
-      api.patch<import('~/types/lead').Lead>(`/superadmin/leads/${id}`, payload),
-
-    /** Cross-tenant manual CRM sync retry. Backend responds 202. */
-    syncCrm: (id: string): Promise<void> =>
-      api.post(`/superadmin/leads/${id}/sync-crm`, {}),
-
-    /**
-     * Cross-tenant backfill — only callable by platform admins. Without
-     * filters it sweeps every NOT_CONFIGURED lead in every tenant; with
-     * `tenantId` or `botId` it narrows the scope. Returns the number of
-     * sync jobs enqueued.
-     */
-    backfillAllCrm: (opts: { tenantId?: string; botId?: string } = {}): Promise<{ enqueued: number }> => {
-      const params = new URLSearchParams()
-      if (opts.tenantId) params.set('tenantId', opts.tenantId)
-      if (opts.botId) params.set('botId', opts.botId)
-      const qs = params.toString()
-      return api.post<{ enqueued: number }>(
-        `/superadmin/leads/backfill-crm${qs ? `?${qs}` : ''}`,
-        {},
-      )
-    },
   }
 }

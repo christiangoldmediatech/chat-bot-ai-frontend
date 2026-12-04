@@ -11,7 +11,6 @@ const links = computed(() => [
   { to: '/superadmin/companies', label: t('nav.companies') },
   { to: '/superadmin/templates', label: t('nav.templates') },
   { to: '/superadmin/accounting', label: t('nav.accounting') },
-  { to: '/superadmin/leads', label: t('nav.leads') },
   { to: '/superadmin/profile', label: t('nav.myProfile') },
 ])
 
