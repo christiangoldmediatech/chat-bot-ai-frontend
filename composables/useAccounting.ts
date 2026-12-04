@@ -313,6 +313,8 @@ export interface AccountingDateRange {
   dateTo: string
 }
 
+export const ACCOUNTING_FIRST_YEAR = 2026
+
 export function accountingCurrentYear(): number {
   return DateTime.now().setZone(DEFAULT_BUSINESS_TIMEZONE).year
 }

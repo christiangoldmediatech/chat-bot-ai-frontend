@@ -1,18 +1,15 @@
 <script setup lang="ts">
 import { DateTime } from 'luxon'
-import { accountingCurrentYear } from '~/composables/useAccounting'
+import { ACCOUNTING_FIRST_YEAR, accountingCurrentYear } from '~/composables/useAccounting'
 
 const year = defineModel<number>('year', { required: true })
 const month = defineModel<number>('month', { required: true })
 
 const { locale } = useI18n()
 
-const YEARS_BACK = 5
-
 const years = computed(() => {
-  const current = accountingCurrentYear()
-  const first = Math.min(current - YEARS_BACK, year.value)
-  return Array.from({ length: current - first + 1 }, (_, index) => current - index)
+  const current = Math.max(accountingCurrentYear(), ACCOUNTING_FIRST_YEAR)
+  return Array.from({ length: current - ACCOUNTING_FIRST_YEAR + 1 }, (_, index) => current - index)
 })
 
 const months = computed(() =>

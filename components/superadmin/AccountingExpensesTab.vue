@@ -20,9 +20,9 @@ const format = useAccountingFormat()
 const filterClass = 'rounded-xl bg-slate-950/25 px-2.5 py-2 text-xs font-medium !text-white ring-1 ring-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [color-scheme:dark]'
 
 const currentYear = accountingCurrentYear()
-const initialPeriod = accountingPeriodRange(currentYear, 0)
-const year = ref(currentYear)
-const month = ref(0)
+const year = defineModel<number>('year', { required: true })
+const month = defineModel<number>('month', { required: true })
+const initialPeriod = accountingPeriodRange(year.value, month.value)
 
 const filters = reactive({
   tenantId: '',
@@ -142,7 +142,6 @@ onMounted(() => { void load() })
           {{ $t(`superadmin.accounting.expenseCategory.${category}`) }}
         </option>
       </select>
-      <AccountingPeriodFilter v-model:year="year" v-model:month="month" />
       <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-white/90">
         <input v-model="filters.includeVoided" type="checkbox" class="size-4 rounded border-white/40 bg-transparent text-slate-900 focus:ring-white">
         {{ $t('superadmin.accounting.filters.includeVoided') }}

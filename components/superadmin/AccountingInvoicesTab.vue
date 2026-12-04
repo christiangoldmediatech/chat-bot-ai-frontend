@@ -20,9 +20,9 @@ const format = useAccountingFormat()
 const filterClass = 'rounded-xl bg-slate-950/25 px-2.5 py-2 text-xs font-medium !text-white ring-1 ring-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [color-scheme:dark]'
 
 const currentYear = accountingCurrentYear()
-const initialPeriod = accountingPeriodRange(currentYear, 0)
-const year = ref(currentYear)
-const month = ref(0)
+const year = defineModel<number>('year', { required: true })
+const month = defineModel<number>('month', { required: true })
+const initialPeriod = accountingPeriodRange(year.value, month.value)
 
 const filters = reactive({
   tenantId: '',
@@ -147,7 +147,6 @@ onMounted(() => { void load() })
         <option value="">{{ $t('superadmin.accounting.filters.allCompanies') }}</option>
         <option v-for="company in companies" :key="company.id" :value="company.id">{{ company.name }}</option>
       </select>
-      <AccountingPeriodFilter v-model:year="year" v-model:month="month" />
       <select v-model="filters.status" :class="filterClass" :aria-label="$t('common.status')">
         <option value="">{{ $t('superadmin.accounting.filters.allStatuses') }}</option>
         <option value="ACTIVE">{{ $t('superadmin.accounting.status.ACTIVE') }}</option>

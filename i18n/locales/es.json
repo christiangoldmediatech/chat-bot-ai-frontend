@@ -2952,6 +2952,11 @@
         "subtitle": "Ingresos, gastos y facturas emitidas de la plataforma. Disponible solo para el superadministrador.",
         "voidNotice": "Los registros contables no se eliminan: se anulan y quedan guardados como historial.",
         "tabsLabel": "Secciones de contabilidad",
+        "period": {
+          "title": "Periodo",
+          "reset": "Volver al año actual",
+          "hint": "Se aplica a todas las pestañas: Resumen, Ingresos, Gastos y Facturas."
+        },
         "tabs": {
           "summary": "Resumen",
           "incomes": "Ingresos",

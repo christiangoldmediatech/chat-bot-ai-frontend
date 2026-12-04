@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ApiError } from '~/types/api'
 import type { AccountingSummary } from '~/composables/useAccounting'
-import { accountingCurrentYear, accountingPeriodRange } from '~/composables/useAccounting'
+import { accountingPeriodRange } from '~/composables/useAccounting'
 import { assertDateRangeValid } from '~/utils/business-date'
 
 type Granularity = 'month' | 'year'
@@ -9,10 +9,12 @@ type Granularity = 'month' | 'year'
 const { t } = useI18n()
 const api = useAccounting()
 
-const currentYear = accountingCurrentYear()
-const initialRange = accountingPeriodRange(currentYear, 0)
-const year = ref(currentYear)
-const month = ref(0)
+const props = defineProps<{
+  year: number
+  month: number
+}>()
+
+const initialRange = accountingPeriodRange(props.year, props.month)
 const dateFrom = ref(initialRange.dateFrom)
 const dateTo = ref(initialRange.dateTo)
 const granularity = ref<Granularity>('month')
@@ -20,7 +22,6 @@ const summary = ref<AccountingSummary | null>(null)
 const loading = ref(true)
 const error = ref<string | null>(null)
 
-const filtersActive = computed(() => year.value !== currentYear || month.value !== 0)
 
 async function load(): Promise<void> {
   if (!assertDateRangeValid(dateFrom.value, dateTo.value)) {
@@ -40,13 +41,8 @@ async function load(): Promise<void> {
   }
 }
 
-function clearFilters(): void {
-  year.value = currentYear
-  month.value = 0
-}
-
-watch([year, month], () => {
-  const range = accountingPeriodRange(year.value, month.value)
+watch(() => [props.year, props.month], () => {
+  const range = accountingPeriodRange(props.year, props.month)
   dateFrom.value = range.dateFrom
   dateTo.value = range.dateTo
 })
@@ -72,16 +68,6 @@ onMounted(() => { void load() })
           {{ $t(`superadmin.accounting.summary.granularity.${option}`) }}
         </button>
       </div>
-      <span class="hidden h-6 w-px bg-white/20 md:block" aria-hidden="true" />
-      <AccountingPeriodFilter v-model:year="year" v-model:month="month" />
-      <button
-        type="button"
-        class="rounded-xl px-2.5 py-1.5 text-xs font-medium text-white/90 ring-1 ring-white/20 hover:bg-white/15 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
-        :disabled="!filtersActive"
-        @click="clearFilters"
-      >
-        {{ $t('superadmin.accounting.filters.clear') }}
-      </button>
     </div>
 
     <p v-if="error" class="mt-3 rounded-md border border-danger-800 bg-danger-950 p-3 text-sm text-danger-300" role="alert">
