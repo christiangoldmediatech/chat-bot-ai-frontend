@@ -765,6 +765,7 @@
     "superadmin": "Super admin",
     "companies": "Companies",
     "templates": "Templates",
+    "accounting": "Accounting",
     "group": {
       "operations": "Operations",
       "catalog": "Catalog",
@@ -2946,6 +2947,273 @@
     }
   },
   "superadmin": {
+      "accounting": {
+        "title": "Accounting",
+        "subtitle": "Income, expenses and issued invoices of the platform. Available to the super admin only.",
+        "voidNotice": "Accounting records are never deleted: they are voided and kept as history.",
+        "tabsLabel": "Accounting sections",
+        "tabs": {
+          "summary": "Summary",
+          "incomes": "Income",
+          "invoices": "Invoices",
+          "expenses": "Expenses"
+        },
+        "actions": {
+          "void": "Void",
+          "voiding": "Voiding…",
+          "viewReceipt": "View receipt",
+          "openFile": "Open file",
+          "openXml": "Open XML"
+        },
+        "status": {
+          "ACTIVE": "Active",
+          "VOIDED": "Voided"
+        },
+        "source": {
+          "SUBSCRIPTION": "Subscription",
+          "ONE_OFF": "One-off work"
+        },
+        "incomeCategory": {
+          "MARKETING": "Marketing",
+          "WEB_DEVELOPMENT": "Web development",
+          "SETUP": "Setup",
+          "CONSULTING": "Consulting",
+          "OTHER": "Other"
+        },
+        "expenseCategory": {
+          "INFRASTRUCTURE": "Infrastructure",
+          "AI_MODELS": "AI models",
+          "WHATSAPP_META": "WhatsApp / Meta",
+          "TOOLS": "Tools",
+          "PAYROLL": "Payroll",
+          "TAXES": "Taxes",
+          "MARKETING": "Marketing",
+          "OTHER": "Other"
+        },
+        "filters": {
+          "company": "Company",
+          "allCompanies": "All companies",
+          "dateFrom": "From",
+          "dateTo": "To",
+          "invoiced": "Invoicing",
+          "invoicedAll": "Invoiced and not invoiced",
+          "invoicedYes": "Invoiced only",
+          "invoicedNo": "Not invoiced only",
+          "source": "Source",
+          "allSources": "All sources",
+          "category": "Category",
+          "allCategories": "All categories",
+          "allStatuses": "All statuses",
+          "includeVoided": "Include voided",
+          "clear": "Clear filters"
+        },
+        "fields": {
+          "company": "Company",
+          "customerName": "Customer name",
+          "category": "Category",
+          "concept": "Concept",
+          "amount": "Amount",
+          "currency": "Currency",
+          "receivedAt": "Date received",
+          "incurredAt": "Expense date",
+          "issuedAt": "Issue date",
+          "note": "Note",
+          "receipt": "Receipt",
+          "vendor": "Vendor",
+          "description": "Description",
+          "invoiceNumber": "Invoice number",
+          "invoiceFile": "Invoice file",
+          "invoiceXml": "Invoice XML"
+        },
+        "form": {
+          "selectCompany": "Select a company",
+          "companyLocked": "The company cannot be changed after the record is created.",
+          "amountHint": "Use a dot for decimals, for example 350.00.",
+          "fileOptionalHint": "Optional. PDF, JPG, PNG or WEBP up to 10 MB.",
+          "fileReplaceHint": "A receipt is already attached. Upload another file only to replace it.",
+          "fileTooLarge": "The file exceeds the 10 MB limit."
+        },
+        "pagination": {
+          "summary": "Page {page} of {pages} · Records: {total}"
+        },
+        "totals": {
+          "item": "{total} · Records: {count}"
+        },
+        "errors": {
+          "generic": "Could not save. Please try again.",
+          "invalidRange": "The start date cannot be after the end date.",
+          "mixedCurrency": "The selected incomes use different currencies. An invoice accepts a single currency.",
+          "companies": "Could not load the list of companies: {message}"
+        },
+        "feedback": {
+          "incomeSaved": "Income saved.",
+          "incomeVoided": "Income voided.",
+          "invoiceSaved": "Invoice saved.",
+          "invoiceVoided": "Invoice voided. Its incomes are no longer invoiced.",
+          "expenseSaved": "Expense saved.",
+          "expenseVoided": "Expense voided."
+        },
+        "summary": {
+          "granularityLabel": "Group by",
+          "granularity": {
+            "month": "By month",
+            "year": "By year"
+          },
+          "presetsLabel": "Quick ranges",
+          "presets": {
+            "thisYear": "This year",
+            "last12Months": "Last 12 months",
+            "allTime": "All time"
+          },
+          "currencyNotice": "Amounts in different currencies are never added together: each currency has its own block.",
+          "currencyTitle": "Currency {currency}",
+          "income": "Income",
+          "expenses": "Expenses",
+          "net": "Result",
+          "uninvoiced": "Pending to invoice",
+          "uninvoicedCount": "Incomes without invoice: {count}",
+          "chartTitleMonth": "Income and expenses by month",
+          "chartTitleYear": "Income and expenses by year",
+          "noPeriods": "No activity in this range.",
+          "columns": {
+            "month": "Month",
+            "year": "Year",
+            "subscriptionIncome": "Subscriptions",
+            "oneOffIncome": "One-off work",
+            "income": "Income",
+            "expenses": "Expenses",
+            "net": "Result"
+          },
+          "expensesByCategory": "Expenses by category",
+          "noExpenses": "No expenses in this range.",
+          "empty": {
+            "title": "No activity",
+            "description": "There is no income or expense recorded in the selected range."
+          }
+        },
+        "incomes": {
+          "registerOneOff": "Register one-off work",
+          "createInvoice": "Create invoice ({count})",
+          "subscriptionOne": "Subscription · 1 month",
+          "subscriptionMany": "Subscription · {count} months",
+          "uninvoicedBadge": "Not invoiced",
+          "columns": {
+            "select": "Select to invoice",
+            "date": "Date",
+            "customer": "Customer",
+            "concept": "Concept",
+            "amount": "Amount",
+            "invoice": "Invoice",
+            "receipt": "Receipt"
+          },
+          "selection": {
+            "summary": "Incomes selected from {customer}: {count} · Total {total}",
+            "clear": "Clear selection",
+            "differentCustomer": "Belongs to another customer: an invoice only groups incomes of the same customer.",
+            "differentCurrency": "Uses another currency: an invoice accepts a single currency."
+          },
+          "void": {
+            "title": "Void income",
+            "message": "The income \"{concept}\" will be voided and will no longer count in the totals. This action cannot be undone."
+          },
+          "empty": {
+            "title": "No income",
+            "description": "No income matches the filters."
+          }
+        },
+        "oneOff": {
+          "createTitle": "Register one-off work",
+          "editTitle": "Edit one-off work",
+          "subtitle": "Income from work outside the subscription: marketing, web development or another service.",
+          "customerType": "Customer",
+          "customerCompany": "Platform company",
+          "customerExternal": "Other customer",
+          "customerNameHint": "Always use the same name so its incomes can be grouped in one invoice.",
+          "companyRequired": "Select the company that made the payment.",
+          "conceptPlaceholder": "Landing page development"
+        },
+        "invoices": {
+          "create": "New invoice",
+          "incomesCount": "Incomes: {count}",
+          "columns": {
+            "number": "Number",
+            "issuedAt": "Issued",
+            "customer": "Customer",
+            "total": "Total",
+            "incomes": "Incomes",
+            "file": "File"
+          },
+          "detail": {
+            "note": "Note: {note}",
+            "voided": "Voided on {date}.",
+            "voidedWithReason": "Voided on {date}. Reason: {reason}",
+            "noIncomes": "This invoice no longer has incomes attached.",
+            "title": "Invoice {number}",
+            "registeredAt": "Registered on"
+          },
+          "empty": {
+            "title": "No invoices",
+            "description": "Register an issued invoice and attach the incomes it covers."
+          },
+          "void": {
+            "title": "Void invoice {number}",
+            "subtitle": "The invoice is kept as voided.",
+            "message": "Voiding the invoice releases its incomes, which can then be included in another invoice. This action cannot be undone.",
+            "reason": "Reason",
+            "reasonHint": "Optional. Up to 500 characters."
+          },
+          "form": {
+            "createTitle": "New invoice",
+            "editTitle": "Edit invoice",
+            "subtitle": "Select the incomes the invoice covers and attach the issued file.",
+            "customer": "Company or customer",
+            "selectCustomer": "Select a company or customer",
+            "customerOption": "{name} ({count} not invoiced)",
+            "customerHint": "Only companies and customers with incomes not yet linked to an invoice are listed.",
+            "customerPending": "1 income to invoice | {count} incomes to invoice",
+            "searchCustomer": "Search company or customer",
+            "noCustomerMatch": "No customer matches the search.",
+            "incomes": "Incomes of the invoice",
+            "incomesHint": "All of them must belong to the same customer and use the same currency.",
+            "runningTotal": "Selected: {count} · Total {total}",
+            "pickCustomerFirst": "Select the company or customer first.",
+            "noUninvoiced": "There are no incomes without invoice.",
+            "fileRequiredHint": "Required. PDF, JPG, PNG or WEBP up to 10 MB.",
+            "fileReplaceHint": "Current file: {name}. Upload another one only to replace it.",
+            "xmlOptionalHint": "Optional. XML file up to 10 MB.",
+            "xmlReplaceHint": "Current XML: {name}. Upload another one only to replace it.",
+            "xmlInvalid": "The XML must be a .xml file."
+          }
+        },
+        "expenses": {
+          "register": "Register expense",
+          "createTitle": "Register expense",
+          "editTitle": "Edit expense",
+          "detailTitle": "Expense details",
+          "noReceipt": "This expense has no receipt attached.",
+          "formSubtitle": "Platform expense. It can be attributed to a company.",
+          "descriptionPlaceholder": "Monthly hosting",
+          "noCompany": "No company (general expense)",
+          "companyHint": "Optional. Use it when the expense belongs to a company.",
+          "columns": {
+            "date": "Date",
+            "category": "Category",
+            "vendor": "Vendor",
+            "description": "Description",
+            "amount": "Amount",
+            "company": "Company",
+            "receipt": "Receipt"
+          },
+          "void": {
+            "title": "Void expense",
+            "message": "The expense \"{description}\" will be voided and will no longer count in the totals. This action cannot be undone."
+          },
+          "empty": {
+            "title": "No expenses",
+            "description": "No expense matches the filters."
+          }
+        }
+      },
       "templates": {
         "title": "Templates",
         "subtitle": "Central catalog of WhatsApp templates. Assign them to any bot of any company and see which ones each bot has.",
