@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ApiError } from '~/types/api'
-import type { AccountingRangePreset, AccountingSummary } from '~/composables/useAccounting'
-import { ACCOUNTING_RANGE_PRESETS, accountingPresetRange } from '~/composables/useAccounting'
+import type { AccountingSummary } from '~/composables/useAccounting'
+import { accountingCurrentYear, accountingPeriodRange } from '~/composables/useAccounting'
 import { assertDateRangeValid } from '~/utils/business-date'
 
 type Granularity = 'month' | 'year'
@@ -9,9 +9,10 @@ type Granularity = 'month' | 'year'
 const { t } = useI18n()
 const api = useAccounting()
 
-const filterClass = 'rounded-xl bg-slate-950/25 px-2.5 py-2 text-xs font-medium !text-white ring-1 ring-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [color-scheme:dark]'
-
-const initialRange = accountingPresetRange('thisYear')
+const currentYear = accountingCurrentYear()
+const initialRange = accountingPeriodRange(currentYear, 0)
+const year = ref(currentYear)
+const month = ref(0)
 const dateFrom = ref(initialRange.dateFrom)
 const dateTo = ref(initialRange.dateTo)
 const granularity = ref<Granularity>('month')
@@ -19,12 +20,7 @@ const summary = ref<AccountingSummary | null>(null)
 const loading = ref(true)
 const error = ref<string | null>(null)
 
-const activePreset = computed<AccountingRangePreset | null>(() =>
-  ACCOUNTING_RANGE_PRESETS.find((preset) => {
-    const range = accountingPresetRange(preset)
-    return range.dateFrom === dateFrom.value && range.dateTo === dateTo.value
-  }) ?? null,
-)
+const filtersActive = computed(() => year.value !== currentYear || month.value !== 0)
 
 async function load(): Promise<void> {
   if (!assertDateRangeValid(dateFrom.value, dateTo.value)) {
@@ -44,11 +40,16 @@ async function load(): Promise<void> {
   }
 }
 
-function applyPreset(preset: AccountingRangePreset): void {
-  const range = accountingPresetRange(preset)
+function clearFilters(): void {
+  year.value = currentYear
+  month.value = 0
+}
+
+watch([year, month], () => {
+  const range = accountingPeriodRange(year.value, month.value)
   dateFrom.value = range.dateFrom
   dateTo.value = range.dateTo
-}
+})
 
 watch([dateFrom, dateTo], () => { void load() })
 
@@ -72,27 +73,15 @@ onMounted(() => { void load() })
         </button>
       </div>
       <span class="hidden h-6 w-px bg-white/20 md:block" aria-hidden="true" />
-      <label class="inline-flex items-center gap-2 text-xs font-medium text-white/90">
-        {{ $t('superadmin.accounting.filters.dateFrom') }}
-        <input v-model="dateFrom" type="date" :class="filterClass">
-      </label>
-      <label class="inline-flex items-center gap-2 text-xs font-medium text-white/90">
-        {{ $t('superadmin.accounting.filters.dateTo') }}
-        <input v-model="dateTo" type="date" :class="filterClass">
-      </label>
-      <div class="flex flex-wrap items-center gap-1" role="group" :aria-label="$t('superadmin.accounting.summary.presetsLabel')">
-        <button
-          v-for="preset in ACCOUNTING_RANGE_PRESETS"
-          :key="preset"
-          type="button"
-          class="rounded-xl px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-          :class="activePreset === preset ? 'bg-white text-slate-900 shadow-sm' : 'text-white/90 hover:bg-white/15 hover:text-white'"
-          :aria-pressed="activePreset === preset"
-          @click="applyPreset(preset)"
-        >
-          {{ $t(`superadmin.accounting.summary.presets.${preset}`) }}
-        </button>
-      </div>
+      <AccountingPeriodFilter v-model:year="year" v-model:month="month" />
+      <button
+        type="button"
+        class="rounded-xl px-2.5 py-1.5 text-xs font-medium text-white/90 ring-1 ring-white/20 hover:bg-white/15 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+        :disabled="!filtersActive"
+        @click="clearFilters"
+      >
+        {{ $t('superadmin.accounting.filters.clear') }}
+      </button>
     </div>
 
     <p v-if="error" class="mt-3 rounded-md border border-danger-800 bg-danger-950 p-3 text-sm text-danger-300" role="alert">

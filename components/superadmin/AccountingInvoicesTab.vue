@@ -6,7 +6,7 @@ import type {
   InvoiceItem,
   PaginatedInvoices,
 } from '~/composables/useAccounting'
-import { ACCOUNTING_PAGE_SIZE, formatMoney } from '~/composables/useAccounting'
+import { ACCOUNTING_PAGE_SIZE, formatMoney, accountingCurrentYear, accountingPeriodRange } from '~/composables/useAccounting'
 import { assertDateRangeValid } from '~/utils/business-date'
 
 defineProps<{
@@ -19,10 +19,15 @@ const format = useAccountingFormat()
 
 const filterClass = 'rounded-xl bg-slate-950/25 px-2.5 py-2 text-xs font-medium !text-white ring-1 ring-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white [color-scheme:dark]'
 
+const currentYear = accountingCurrentYear()
+const initialPeriod = accountingPeriodRange(currentYear, 0)
+const year = ref(currentYear)
+const month = ref(0)
+
 const filters = reactive({
   tenantId: '',
-  dateFrom: '',
-  dateTo: '',
+  dateFrom: initialPeriod.dateFrom,
+  dateTo: initialPeriod.dateTo,
   status: '' as AccountingRecordStatus | '',
 })
 const page = ref(1)
@@ -39,8 +44,14 @@ const voiding = ref<InvoiceItem | null>(null)
 const voidBusy = ref(false)
 const voidError = ref<string | null>(null)
 
+watch([year, month], () => {
+  const range = accountingPeriodRange(year.value, month.value)
+  filters.dateFrom = range.dateFrom
+  filters.dateTo = range.dateTo
+})
+
 const filtersActive = computed(() =>
-  filters.tenantId !== '' || filters.dateFrom !== '' || filters.dateTo !== '' || filters.status !== '',
+  filters.tenantId !== '' || year.value !== currentYear || month.value !== 0 || filters.status !== '',
 )
 
 async function load(): Promise<void> {
@@ -63,8 +74,8 @@ async function load(): Promise<void> {
 
 function clearFilters(): void {
   filters.tenantId = ''
-  filters.dateFrom = ''
-  filters.dateTo = ''
+  year.value = currentYear
+  month.value = 0
   filters.status = ''
 }
 
@@ -136,23 +147,16 @@ onMounted(() => { void load() })
         <option value="">{{ $t('superadmin.accounting.filters.allCompanies') }}</option>
         <option v-for="company in companies" :key="company.id" :value="company.id">{{ company.name }}</option>
       </select>
-      <label class="inline-flex items-center gap-2 text-xs font-medium text-white/90">
-        {{ $t('superadmin.accounting.filters.dateFrom') }}
-        <input v-model="filters.dateFrom" type="date" :class="filterClass">
-      </label>
-      <label class="inline-flex items-center gap-2 text-xs font-medium text-white/90">
-        {{ $t('superadmin.accounting.filters.dateTo') }}
-        <input v-model="filters.dateTo" type="date" :class="filterClass">
-      </label>
+      <AccountingPeriodFilter v-model:year="year" v-model:month="month" />
       <select v-model="filters.status" :class="filterClass" :aria-label="$t('common.status')">
         <option value="">{{ $t('superadmin.accounting.filters.allStatuses') }}</option>
         <option value="ACTIVE">{{ $t('superadmin.accounting.status.ACTIVE') }}</option>
         <option value="VOIDED">{{ $t('superadmin.accounting.status.VOIDED') }}</option>
       </select>
       <button
-        v-if="filtersActive"
         type="button"
-        class="rounded-xl px-2.5 py-1.5 text-xs font-medium text-white/90 hover:bg-white/15 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        class="rounded-xl px-2.5 py-1.5 text-xs font-medium text-white/90 ring-1 ring-white/20 hover:bg-white/15 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+        :disabled="!filtersActive"
         @click="clearFilters"
       >
         {{ $t('superadmin.accounting.filters.clear') }}

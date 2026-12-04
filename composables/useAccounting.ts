@@ -313,25 +313,14 @@ export interface AccountingDateRange {
   dateTo: string
 }
 
-export type AccountingRangePreset = 'thisYear' | 'last12Months' | 'allTime'
+export function accountingCurrentYear(): number {
+  return DateTime.now().setZone(DEFAULT_BUSINESS_TIMEZONE).year
+}
 
-export const ACCOUNTING_RANGE_PRESETS: AccountingRangePreset[] = ['thisYear', 'last12Months', 'allTime']
-
-export function accountingPresetRange(preset: AccountingRangePreset): AccountingDateRange {
-  const now = DateTime.now().setZone(DEFAULT_BUSINESS_TIMEZONE)
-  if (preset === 'thisYear') {
-    return {
-      dateFrom: now.startOf('year').toISODate() ?? '',
-      dateTo: now.endOf('year').toISODate() ?? '',
-    }
-  }
-  if (preset === 'last12Months') {
-    return {
-      dateFrom: now.minus({ months: 11 }).startOf('month').toISODate() ?? '',
-      dateTo: now.toISODate() ?? '',
-    }
-  }
-  return { dateFrom: '', dateTo: '' }
+export function accountingPeriodRange(year: number, month: number): AccountingDateRange {
+  const start = DateTime.fromObject({ year, month: month === 0 ? 1 : month, day: 1 })
+  const end = month === 0 ? start.endOf('year') : start.endOf('month')
+  return { dateFrom: start.toISODate() ?? '', dateTo: end.toISODate() ?? '' }
 }
 
 export function useAccountingFormat() {
