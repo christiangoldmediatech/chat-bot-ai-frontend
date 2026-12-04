@@ -2952,6 +2952,11 @@
         "subtitle": "Ingresos, gastos y facturas emitidas de la plataforma. Disponible solo para el superadministrador.",
         "voidNotice": "Los registros contables no se eliminan: se anulan y quedan guardados como historial.",
         "tabsLabel": "Secciones de contabilidad",
+        "period": {
+          "title": "Periodo",
+          "reset": "Volver al año actual",
+          "hint": "Se aplica a todas las pestañas: Resumen, Ingresos, Gastos y Facturas."
+        },
         "tabs": {
           "summary": "Resumen",
           "incomes": "Ingresos",
@@ -2995,6 +3000,9 @@
           "allCompanies": "Todas las empresas",
           "dateFrom": "Desde",
           "dateTo": "Hasta",
+          "year": "Año",
+          "month": "Mes",
+          "wholeYear": "Todo el año",
           "invoiced": "Facturación",
           "invoicedAll": "Facturados y sin facturar",
           "invoicedYes": "Solo facturados",

@@ -2952,6 +2952,11 @@
         "subtitle": "Income, expenses and issued invoices of the platform. Available to the super admin only.",
         "voidNotice": "Accounting records are never deleted: they are voided and kept as history.",
         "tabsLabel": "Accounting sections",
+        "period": {
+          "title": "Period",
+          "reset": "Back to the current year",
+          "hint": "Applies to every tab: Summary, Incomes, Expenses and Invoices."
+        },
         "tabs": {
           "summary": "Summary",
           "incomes": "Income",
@@ -2995,6 +3000,9 @@
           "allCompanies": "All companies",
           "dateFrom": "From",
           "dateTo": "To",
+          "year": "Year",
+          "month": "Month",
+          "wholeYear": "Whole year",
           "invoiced": "Invoicing",
           "invoicedAll": "Invoiced and not invoiced",
           "invoicedYes": "Invoiced only",
