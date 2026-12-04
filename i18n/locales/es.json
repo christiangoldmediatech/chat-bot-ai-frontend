@@ -765,6 +765,7 @@
     "superadmin": "Super admin",
     "companies": "Empresas",
     "templates": "Plantillas",
+    "accounting": "Contabilidad",
     "group": {
       "operations": "Operación",
       "catalog": "Catálogo",
@@ -2946,6 +2947,273 @@
     }
   },
   "superadmin": {
+      "accounting": {
+        "title": "Contabilidad",
+        "subtitle": "Ingresos, gastos y facturas emitidas de la plataforma. Disponible solo para el superadministrador.",
+        "voidNotice": "Los registros contables no se eliminan: se anulan y quedan guardados como historial.",
+        "tabsLabel": "Secciones de contabilidad",
+        "tabs": {
+          "summary": "Resumen",
+          "incomes": "Ingresos",
+          "invoices": "Facturas",
+          "expenses": "Gastos"
+        },
+        "actions": {
+          "void": "Anular",
+          "voiding": "Anulando…",
+          "viewReceipt": "Ver comprobante",
+          "openFile": "Abrir archivo",
+          "openXml": "Ver XML"
+        },
+        "status": {
+          "ACTIVE": "Activo",
+          "VOIDED": "Anulado"
+        },
+        "source": {
+          "SUBSCRIPTION": "Suscripción",
+          "ONE_OFF": "Trabajo puntual"
+        },
+        "incomeCategory": {
+          "MARKETING": "Marketing",
+          "WEB_DEVELOPMENT": "Desarrollo web",
+          "SETUP": "Implementación",
+          "CONSULTING": "Consultoría",
+          "OTHER": "Otro"
+        },
+        "expenseCategory": {
+          "INFRASTRUCTURE": "Infraestructura",
+          "AI_MODELS": "Modelos de IA",
+          "WHATSAPP_META": "WhatsApp / Meta",
+          "TOOLS": "Herramientas",
+          "PAYROLL": "Nómina",
+          "TAXES": "Impuestos",
+          "MARKETING": "Marketing",
+          "OTHER": "Otro"
+        },
+        "filters": {
+          "company": "Empresa",
+          "allCompanies": "Todas las empresas",
+          "dateFrom": "Desde",
+          "dateTo": "Hasta",
+          "invoiced": "Facturación",
+          "invoicedAll": "Facturados y sin facturar",
+          "invoicedYes": "Solo facturados",
+          "invoicedNo": "Solo sin facturar",
+          "source": "Origen",
+          "allSources": "Todos los orígenes",
+          "category": "Categoría",
+          "allCategories": "Todas las categorías",
+          "allStatuses": "Todos los estados",
+          "includeVoided": "Incluir anulados",
+          "clear": "Limpiar filtros"
+        },
+        "fields": {
+          "company": "Empresa",
+          "customerName": "Nombre del cliente",
+          "category": "Categoría",
+          "concept": "Concepto",
+          "amount": "Monto",
+          "currency": "Moneda",
+          "receivedAt": "Fecha de cobro",
+          "incurredAt": "Fecha del gasto",
+          "issuedAt": "Fecha de emisión",
+          "note": "Nota",
+          "receipt": "Comprobante",
+          "vendor": "Proveedor",
+          "description": "Descripción",
+          "invoiceNumber": "Número de factura",
+          "invoiceFile": "Archivo de la factura",
+          "invoiceXml": "XML de la factura"
+        },
+        "form": {
+          "selectCompany": "Selecciona una empresa",
+          "companyLocked": "La empresa no se puede cambiar después de registrar.",
+          "amountHint": "Usa punto para los decimales, por ejemplo 350.00.",
+          "fileOptionalHint": "Opcional. PDF, JPG, PNG o WEBP de hasta 10 MB.",
+          "fileReplaceHint": "Ya hay un comprobante adjunto. Sube otro archivo solo si quieres reemplazarlo.",
+          "fileTooLarge": "El archivo supera el máximo de 10 MB."
+        },
+        "pagination": {
+          "summary": "Página {page} de {pages} · Registros: {total}"
+        },
+        "totals": {
+          "item": "{total} · Registros: {count}"
+        },
+        "errors": {
+          "generic": "No se pudo guardar. Inténtalo de nuevo.",
+          "invalidRange": "La fecha inicial no puede ser posterior a la fecha final.",
+          "mixedCurrency": "Los ingresos seleccionados tienen monedas distintas. Una factura solo admite una moneda.",
+          "companies": "No se pudo cargar la lista de empresas: {message}"
+        },
+        "feedback": {
+          "incomeSaved": "Ingreso guardado.",
+          "incomeVoided": "Ingreso anulado.",
+          "invoiceSaved": "Factura guardada.",
+          "invoiceVoided": "Factura anulada. Sus ingresos quedaron sin facturar.",
+          "expenseSaved": "Gasto guardado.",
+          "expenseVoided": "Gasto anulado."
+        },
+        "summary": {
+          "granularityLabel": "Agrupar por",
+          "granularity": {
+            "month": "Por mes",
+            "year": "Por año"
+          },
+          "presetsLabel": "Rangos rápidos",
+          "presets": {
+            "thisYear": "Este año",
+            "last12Months": "Últimos 12 meses",
+            "allTime": "Todo el historial"
+          },
+          "currencyNotice": "Los montos de monedas distintas nunca se suman: cada moneda tiene su propio bloque.",
+          "currencyTitle": "Moneda {currency}",
+          "income": "Ingresos",
+          "expenses": "Gastos",
+          "net": "Resultado",
+          "uninvoiced": "Pendiente de facturar",
+          "uninvoicedCount": "Ingresos sin factura: {count}",
+          "chartTitleMonth": "Ingresos y gastos por mes",
+          "chartTitleYear": "Ingresos y gastos por año",
+          "noPeriods": "No hay movimientos en este rango.",
+          "columns": {
+            "month": "Mes",
+            "year": "Año",
+            "subscriptionIncome": "Suscripciones",
+            "oneOffIncome": "Trabajos puntuales",
+            "income": "Ingresos",
+            "expenses": "Gastos",
+            "net": "Resultado"
+          },
+          "expensesByCategory": "Gastos por categoría",
+          "noExpenses": "No hay gastos en este rango.",
+          "empty": {
+            "title": "Sin movimientos",
+            "description": "No hay ingresos ni gastos registrados en el rango seleccionado."
+          }
+        },
+        "incomes": {
+          "registerOneOff": "Registrar trabajo puntual",
+          "createInvoice": "Crear factura ({count})",
+          "subscriptionOne": "Suscripción · 1 mes",
+          "subscriptionMany": "Suscripción · {count} meses",
+          "uninvoicedBadge": "Sin facturar",
+          "columns": {
+            "select": "Seleccionar para facturar",
+            "date": "Fecha",
+            "customer": "Cliente",
+            "concept": "Concepto",
+            "amount": "Monto",
+            "invoice": "Factura",
+            "receipt": "Comprobante"
+          },
+          "selection": {
+            "summary": "Ingresos seleccionados de {customer}: {count} · Total {total}",
+            "clear": "Quitar selección",
+            "differentCustomer": "Pertenece a otro cliente: una factura solo agrupa ingresos del mismo cliente.",
+            "differentCurrency": "Está en otra moneda: una factura solo admite una moneda."
+          },
+          "void": {
+            "title": "Anular ingreso",
+            "message": "El ingreso «{concept}» quedará anulado y dejará de contar en los totales. Esta acción no se puede deshacer."
+          },
+          "empty": {
+            "title": "Sin ingresos",
+            "description": "No hay ingresos que coincidan con los filtros."
+          }
+        },
+        "oneOff": {
+          "createTitle": "Registrar trabajo puntual",
+          "editTitle": "Editar trabajo puntual",
+          "subtitle": "Ingreso por un trabajo fuera de la suscripción: marketing, desarrollo web u otro servicio.",
+          "customerType": "Cliente",
+          "customerCompany": "Empresa de la plataforma",
+          "customerExternal": "Otro cliente",
+          "customerNameHint": "Usa siempre el mismo nombre para poder agrupar sus ingresos en una factura.",
+          "companyRequired": "Selecciona la empresa que realizó el pago.",
+          "conceptPlaceholder": "Desarrollo de página web"
+        },
+        "invoices": {
+          "create": "Nueva factura",
+          "incomesCount": "Ingresos: {count}",
+          "columns": {
+            "number": "Número",
+            "issuedAt": "Emisión",
+            "customer": "Cliente",
+            "total": "Total",
+            "incomes": "Ingresos",
+            "file": "Archivo"
+          },
+          "detail": {
+            "note": "Nota: {note}",
+            "voided": "Anulada el {date}.",
+            "voidedWithReason": "Anulada el {date}. Motivo: {reason}",
+            "noIncomes": "Esta factura ya no tiene ingresos asociados.",
+            "title": "Factura {number}",
+            "registeredAt": "Registrada el"
+          },
+          "empty": {
+            "title": "Sin facturas",
+            "description": "Registra una factura emitida y asocia los ingresos que cubre."
+          },
+          "void": {
+            "title": "Anular factura {number}",
+            "subtitle": "La factura se conserva como anulada.",
+            "message": "Al anular la factura, sus ingresos quedan sin facturar y podrán incluirse en otra factura. Esta acción no se puede deshacer.",
+            "reason": "Motivo",
+            "reasonHint": "Opcional. Hasta 500 caracteres."
+          },
+          "form": {
+            "createTitle": "Nueva factura",
+            "editTitle": "Editar factura",
+            "subtitle": "Selecciona los ingresos que cubre la factura y adjunta el archivo emitido.",
+            "customer": "Empresa o cliente",
+            "selectCustomer": "Selecciona una empresa o cliente",
+            "customerOption": "{name} ({count} sin facturar)",
+            "customerHint": "Solo aparecen empresas y clientes con ingresos pendientes de enlazar a una factura.",
+            "customerPending": "1 ingreso sin facturar | {count} ingresos sin facturar",
+            "searchCustomer": "Buscar empresa o cliente",
+            "noCustomerMatch": "Ningún cliente coincide con la búsqueda.",
+            "incomes": "Ingresos de la factura",
+            "incomesHint": "Todos deben ser del mismo cliente y de la misma moneda.",
+            "runningTotal": "Seleccionados: {count} · Total {total}",
+            "pickCustomerFirst": "Selecciona primero la empresa o el cliente.",
+            "noUninvoiced": "No hay ingresos sin facturar.",
+            "fileRequiredHint": "Obligatorio. PDF, JPG, PNG o WEBP de hasta 10 MB.",
+            "fileReplaceHint": "Archivo actual: {name}. Sube otro solo si quieres reemplazarlo.",
+            "xmlOptionalHint": "Opcional. Archivo XML de hasta 10 MB.",
+            "xmlReplaceHint": "XML actual: {name}. Sube otro solo si quieres reemplazarlo.",
+            "xmlInvalid": "El XML debe ser un archivo .xml."
+          }
+        },
+        "expenses": {
+          "register": "Registrar gasto",
+          "createTitle": "Registrar gasto",
+          "editTitle": "Editar gasto",
+          "detailTitle": "Detalle del gasto",
+          "noReceipt": "Este gasto no tiene comprobante adjunto.",
+          "formSubtitle": "Gasto de la plataforma. Puedes atribuirlo a una empresa.",
+          "descriptionPlaceholder": "Hosting mensual",
+          "noCompany": "Sin empresa (gasto general)",
+          "companyHint": "Opcional. Úsalo cuando el gasto corresponde a una empresa.",
+          "columns": {
+            "date": "Fecha",
+            "category": "Categoría",
+            "vendor": "Proveedor",
+            "description": "Descripción",
+            "amount": "Monto",
+            "company": "Empresa",
+            "receipt": "Comprobante"
+          },
+          "void": {
+            "title": "Anular gasto",
+            "message": "El gasto «{description}» quedará anulado y dejará de contar en los totales. Esta acción no se puede deshacer."
+          },
+          "empty": {
+            "title": "Sin gastos",
+            "description": "No hay gastos que coincidan con los filtros."
+          }
+        }
+      },
       "templates": {
         "title": "Templates",
         "subtitle": "Catálogo central de plantillas de WhatsApp. Asígnalas a cualquier bot de cualquier empresa y revisa cuáles tiene cada uno.",
