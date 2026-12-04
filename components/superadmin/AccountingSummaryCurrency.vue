@@ -32,6 +32,28 @@ const periods = computed<PeriodRow[]>(() => {
   return props.block.months.map(row => ({ ...row, key: row.month, label: format.month(row.month) }))
 })
 
+interface ExpenseBar {
+  category: string
+  total: string
+  share: string
+  width: string
+}
+
+const expenseBars = computed<ExpenseBar[]>(() => {
+  const rows = props.block.expensesByCategory
+    .map(row => ({ category: row.category, total: row.total, cents: moneyToCents(row.total) }))
+    .filter(row => row.cents > 0)
+    .sort((a, b) => b.cents - a.cents)
+  const sum = rows.reduce((acc, row) => acc + row.cents, 0)
+  const max = rows[0]?.cents ?? 0
+  return rows.map(row => ({
+    category: row.category,
+    total: row.total,
+    share: sum > 0 ? ((row.cents / sum) * 100).toFixed(1) : '0.0',
+    width: `${max > 0 ? Math.max((row.cents / max) * 100, 1.5) : 0}%`,
+  }))
+})
+
 const chart = computed(() => {
   const rows = periods.value
   return {
@@ -164,16 +186,42 @@ const chart = computed(() => {
       <p v-if="block.expensesByCategory.length === 0" class="mt-2 text-sm text-slate-400">
         {{ $t('superadmin.accounting.summary.noExpenses') }}
       </p>
-      <ul v-else class="mt-2 divide-y divide-slate-800">
-        <li
-          v-for="row in block.expensesByCategory"
-          :key="row.category"
-          class="flex items-center justify-between gap-3 py-2 text-sm"
+      <template v-else>
+        <p class="mt-1 text-xs text-slate-400">
+          {{ $t('superadmin.accounting.summary.expensesTotal', { total: formatMoney(block.expenses, block.currency) }) }}
+        </p>
+        <div
+          class="mt-3 space-y-1"
+          role="img"
+          :aria-label="$t('superadmin.accounting.summary.expensesChartLabel')"
         >
-          <span class="text-slate-300">{{ $t(`superadmin.accounting.expenseCategory.${row.category}`) }}</span>
-          <span class="tabular-nums text-slate-100">{{ formatMoney(row.total, block.currency) }}</span>
-        </li>
-      </ul>
+          <div
+            v-for="row in expenseBars"
+            :key="row.category"
+            class="group flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm hover:bg-slate-800/60"
+            :title="`${$t(`superadmin.accounting.expenseCategory.${row.category}`)}: ${formatMoney(row.total, block.currency)} (${row.share}%)`"
+          >
+            <span class="w-32 shrink-0 truncate text-slate-300 group-hover:text-slate-100 sm:w-40">
+              {{ $t(`superadmin.accounting.expenseCategory.${row.category}`) }}
+            </span>
+            <div class="h-3 min-w-0 flex-1 rounded-r bg-slate-800/70">
+              <div class="h-3 rounded-r bg-[#fb7185] transition-[width] duration-300 group-hover:bg-[#fda4af]" :style="{ width: row.width }" />
+            </div>
+            <span class="w-14 shrink-0 text-right text-xs tabular-nums text-slate-400">{{ row.share }}%</span>
+          </div>
+        </div>
+
+        <ul class="mt-4 divide-y divide-slate-800 border-t border-slate-800">
+          <li
+            v-for="row in expenseBars"
+            :key="row.category"
+            class="flex items-center justify-between gap-3 py-2 text-sm"
+          >
+            <span class="text-slate-300">{{ $t(`superadmin.accounting.expenseCategory.${row.category}`) }}</span>
+            <span class="tabular-nums text-slate-100">{{ formatMoney(row.total, block.currency) }}</span>
+          </li>
+        </ul>
+      </template>
     </div>
   </section>
 </template>
