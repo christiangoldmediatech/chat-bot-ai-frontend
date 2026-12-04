@@ -182,7 +182,7 @@ const surfacedError = computed<string | null>(() => {
                 id="paidAt"
                 v-model="paidAt"
                 type="date"
-                class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+                class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition [color-scheme:dark]"
                 :disabled="loading"
               >
               <p class="mt-1 text-[11px] text-slate-500">
