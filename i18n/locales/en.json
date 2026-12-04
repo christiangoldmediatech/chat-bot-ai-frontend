@@ -3085,6 +3085,8 @@
             "net": "Result"
           },
           "expensesByCategory": "Expenses by category",
+          "expensesTotal": "Total expenses in the range: {total}",
+          "expensesChartLabel": "Chart of expenses by category, largest first",
           "noExpenses": "No expenses in this range.",
           "empty": {
             "title": "No activity",

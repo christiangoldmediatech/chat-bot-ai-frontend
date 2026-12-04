@@ -3085,6 +3085,8 @@
             "net": "Resultado"
           },
           "expensesByCategory": "Gastos por categoría",
+          "expensesTotal": "Total de gastos en el rango: {total}",
+          "expensesChartLabel": "Gráfico de gastos por categoría, de mayor a menor",
           "noExpenses": "No hay gastos en este rango.",
           "empty": {
             "title": "Sin movimientos",
