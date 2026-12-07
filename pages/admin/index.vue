@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { DateTime } from 'luxon'
 import type { ApiError } from '~/types/api'
 import type {
   DashboardSummary,
   MeetingsByCustomerResponse,
-  MeetingsSummaryResponse,
   MetricsSummaryResponse,
   MetricsTimeseriesResponse,
   TodayTimelineResponse,
@@ -16,6 +16,7 @@ const legacy = useDashboard()
 const metrics = useTenantDashboardMetrics()
 const activeBot = useActiveBotStore()
 const { percent } = useDateFormat()
+const businessTimezone = useBusinessTimezone()
 
 const route = useRoute()
 
@@ -53,13 +54,9 @@ const meetingsInterval = ref<'day' | 'month' | 'year'>('day')
 
 const legacyData = ref<DashboardSummary | null>(null)
 const summary = ref<MetricsSummaryResponse | null>(null)
-const conversationsSeries = ref<MetricsTimeseriesResponse | null>(null)
-const leadsSeries = ref<MetricsTimeseriesResponse | null>(null)
 const messagesSentSeries = ref<MetricsTimeseriesResponse | null>(null)
 const meetingsScheduledSeries = ref<MetricsTimeseriesResponse | null>(null)
-const meetingsCancelledSeries = ref<MetricsTimeseriesResponse | null>(null)
 const today = ref<TodayTimelineResponse | null>(null)
-const meetingsSummary = ref<MeetingsSummaryResponse | null>(null)
 const meetingsByCustomer = ref<MeetingsByCustomerResponse | null>(null)
 const meetingsSort = ref<'scheduled' | 'cancelled' | 'cancellationRate' | 'lastMeetingAt'>('scheduled')
 const meetingsPage = ref(1)
@@ -93,52 +90,66 @@ const chartsLoading = ref(true)
 const meetingsLoading = ref(true)
 const error = ref<string | null>(null)
 
-async function loadHeader(): Promise<void> {
-  if (!botIdQuery.value) return
-  loading.value = true
+const rangePicker = ref<{ syncRollingRange: () => boolean } | null>(null)
+const childRefreshKey = ref(0)
+let headerRequestId = 0
+let chartsRequestId = 0
+let meetingsRequestId = 0
+
+async function loadHeader(silent = false): Promise<boolean> {
+  if (!botIdQuery.value) return false
+  const requestId = ++headerRequestId
+  if (!silent) loading.value = true
   try {
     const [legacyRes, summaryRes, todayRes] = await Promise.all([
       legacy.summary().catch(() => null),
       metrics.summary({ ...range.value, botId: botIdQuery.value }),
       metrics.todayTimeline(botIdQuery.value).catch(() => null),
     ])
-    legacyData.value = legacyRes
-    summary.value = summaryRes
-    today.value = todayRes
+    if (requestId !== headerRequestId) return false
+    if (legacyRes || !silent) assignIfChanged(legacyData, legacyRes)
+    assignIfChanged(summary, summaryRes)
+    if (todayRes || !silent) assignIfChanged(today, todayRes)
+    return true
   } catch (err) {
-    error.value = (err as ApiError).message
+    if (!silent && requestId === headerRequestId) error.value = (err as ApiError).message
+    return false
   } finally {
-    loading.value = false
+    if (!silent && requestId === headerRequestId) loading.value = false
   }
 }
 
-async function loadCharts(): Promise<void> {
-  if (!botIdQuery.value) return
-  chartsLoading.value = true
+async function loadCharts(silent = false): Promise<boolean> {
+  if (!botIdQuery.value) return false
+  const requestId = ++chartsRequestId
+  if (!silent) chartsLoading.value = true
   try {
-    const q = { ...range.value, interval: activityInterval.value, botId: botIdQuery.value }
-    const [conv, leads, msgs] = await Promise.all([
-      metrics.timeseries('conversations', q),
-      metrics.timeseries('leads', q),
-      metrics.timeseries('messagesSentByBot', q).catch(() => null),
-    ])
-    conversationsSeries.value = conv
-    leadsSeries.value = leads
-    messagesSentSeries.value = msgs
+    const msgs = await metrics
+      .timeseries('messagesSentByBot', {
+        ...range.value,
+        interval: activityInterval.value,
+        botId: botIdQuery.value,
+      })
+      .catch(() => null)
+    if (requestId !== chartsRequestId) return false
+    if (msgs || !silent) assignIfChanged(messagesSentSeries, msgs)
+    return true
   } finally {
-    chartsLoading.value = false
+    if (!silent && requestId === chartsRequestId) chartsLoading.value = false
   }
 }
 
-async function loadMeetings(): Promise<void> {
-  if (!botIdQuery.value) return
-  meetingsLoading.value = true
+async function loadMeetings(silent = false): Promise<boolean> {
+  if (!botIdQuery.value) return false
+  const requestId = ++meetingsRequestId
+  if (!silent) meetingsLoading.value = true
   try {
-    const meetingsRange = { ...range.value, interval: meetingsInterval.value, botId: botIdQuery.value }
-    const [s, sched, canc, byCustomer] = await Promise.all([
-      metrics.meetingsSummary({ ...range.value, botId: botIdQuery.value }),
-      metrics.timeseries('meetingsHeld', meetingsRange),
-      metrics.timeseries('meetingsCancelled', meetingsRange),
+    const [sched, byCustomer] = await Promise.all([
+      metrics.timeseries('meetingsHeld', {
+        ...range.value,
+        interval: meetingsInterval.value,
+        botId: botIdQuery.value,
+      }),
       metrics.meetingsByCustomer({
         ...range.value,
         botId: botIdQuery.value,
@@ -147,14 +158,41 @@ async function loadMeetings(): Promise<void> {
         sort: meetingsSort.value,
       }),
     ])
-    meetingsSummary.value = s
-    meetingsScheduledSeries.value = sched
-    meetingsCancelledSeries.value = canc
-    meetingsByCustomer.value = byCustomer
+    if (requestId !== meetingsRequestId) return false
+    assignIfChanged(meetingsScheduledSeries, sched)
+    assignIfChanged(meetingsByCustomer, byCustomer)
+    return true
+  } catch (err) {
+    if (!silent && requestId === meetingsRequestId) error.value = (err as ApiError).message
+    return false
   } finally {
-    meetingsLoading.value = false
+    if (!silent && requestId === meetingsRequestId) meetingsLoading.value = false
   }
 }
+
+async function refreshDashboard(): Promise<boolean> {
+  if (!botIdQuery.value) return false
+  if (loading.value || chartsLoading.value || meetingsLoading.value) return false
+  if (rangePicker.value?.syncRollingRange()) return true
+  childRefreshKey.value += 1
+  const results = await Promise.all([loadHeader(true), loadCharts(true), loadMeetings(true)])
+  const succeeded = results.every(Boolean)
+  if (succeeded) error.value = null
+  return succeeded
+}
+
+const { lastRefreshedAt, refreshing, refreshNow } = useLiveRefresh(
+  refreshDashboard,
+  TENANT_LIVE_REFRESH_INTERVAL_MS,
+)
+
+const lastRefreshedLabel = computed(() =>
+  lastRefreshedAt.value === null
+    ? ''
+    : DateTime.fromMillis(lastRefreshedAt.value)
+        .setZone(unref(businessTimezone))
+        .toFormat('HH:mm:ss'),
+)
 
 watch(
   () => [JSON.stringify(range.value), botIdQuery.value],
@@ -240,6 +278,17 @@ const activeRangeLabel = computed(() => {
           <span>{{ $t('admin.dashboard.activeFilter.periodLabel') }}:</span>
           <span class="font-semibold tabular-nums">{{ activeRangeLabel }}</span>
         </div>
+        <span
+          v-if="activeBot.hasBots && lastRefreshedLabel"
+          class="mt-2 ml-2 inline-flex items-center gap-2 rounded-full bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-white tabular-nums"
+          role="status"
+        >
+          <span class="relative flex size-2" aria-hidden="true">
+            <span class="absolute inline-flex size-full rounded-full bg-success-400 opacity-75 motion-safe:animate-ping" />
+            <span class="relative inline-flex size-2 rounded-full bg-success-400" />
+          </span>
+          {{ $t('admin.dashboard.live', { time: lastRefreshedLabel }) }}
+        </span>
       </div>
       <div class="flex items-center gap-2">
         <label class="text-[10px] uppercase tracking-wider font-semibold text-white/75">
@@ -253,7 +302,22 @@ const activeRangeLabel = computed(() => {
           <option value="month">{{ $t('admin.dashboard.interval.month') }}</option>
           <option value="year">{{ $t('admin.dashboard.interval.year') }}</option>
         </select>
-        <DashboardRangePicker v-model="range" />
+        <DashboardRangePicker ref="rangePicker" v-model="range" />
+        <button
+          v-if="activeBot.hasBots"
+          type="button"
+          class="inline-flex size-8 items-center justify-center rounded-lg border border-white/30 bg-white text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          :disabled="loading || refreshing"
+          :title="$t('common.reload')"
+          :aria-label="$t('common.reload')"
+          @click="refreshNow()"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" :class="refreshing ? 'animate-spin' : ''" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10" />
+            <polyline points="1 20 1 14 7 14" />
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+          </svg>
+        </button>
       </div>
     </header>
 
@@ -297,6 +361,7 @@ const activeRangeLabel = computed(() => {
               :to="range.to"
               :interval="activityInterval"
               :bot-id="botIdQuery"
+              :refresh-key="childRefreshKey"
               fill-height
             />
           </div>
@@ -329,6 +394,7 @@ const activeRangeLabel = computed(() => {
               :to="range.to"
               :interval="activityInterval"
               :bot-id="botIdQuery"
+              :refresh-key="childRefreshKey"
               fill-height
             />
           </div>
@@ -337,6 +403,7 @@ const activeRangeLabel = computed(() => {
               :from="range.from"
               :to="range.to"
               :bot-id="botIdQuery"
+              :refresh-key="childRefreshKey"
               fill-height
             />
           </div>
@@ -385,6 +452,7 @@ const activeRangeLabel = computed(() => {
               :from="range.from"
               :to="range.to"
               :bot-id="botIdQuery"
+              :refresh-key="childRefreshKey"
               class="dense-embed"
             />
           </div>

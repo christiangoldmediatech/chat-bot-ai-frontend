@@ -876,6 +876,7 @@
         "month": "Mes",
         "year": "Año"
       },
+      "live": "En vivo · actualizado {time}",
       "activeFilter": {
         "periodLabel": "Filtro activo",
         "all": "Todo el histórico"

@@ -876,6 +876,7 @@
         "month": "Month",
         "year": "Year"
       },
+      "live": "Live · updated {time}",
       "activeFilter": {
         "periodLabel": "Active filter",
         "all": "All time"
