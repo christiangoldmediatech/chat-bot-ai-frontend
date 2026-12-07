@@ -1,4 +1,12 @@
+import type { Ref } from 'vue'
+
 export const LIVE_REFRESH_INTERVAL_MS = 60_000
+export const TENANT_LIVE_REFRESH_INTERVAL_MS = 120_000
+
+export function assignIfChanged<T>(target: Ref<T>, next: T): void {
+  if (JSON.stringify(target.value) === JSON.stringify(next)) return
+  target.value = next
+}
 
 export function useLiveRefresh(
   refresh: () => Promise<boolean>,

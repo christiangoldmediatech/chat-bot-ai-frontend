@@ -7,6 +7,7 @@ const props = defineProps<{
   to: string
   botId?: string
   tenantId?: string
+  refreshKey?: number
 }>()
 
 const { locale } = useI18n()
@@ -21,21 +22,45 @@ const error = ref<string | null>(null)
 const sortKey = ref<'attended' | 'scheduled' | 'noShow' | 'rescheduled' | 'revenueCents'>('attended')
 const sortDir = ref<'desc' | 'asc'>('desc')
 
-async function load(): Promise<void> {
-  loading.value = true
-  error.value = null
-  try {
-    data.value = await metrics.servicesPerformed({
+let requestId = 0
+
+function fetchData(): Promise<ServicesPerformedResponse> {
+  return metrics.servicesPerformed({
       from: props.from,
       to: props.to,
       botId: props.botId,
     })
+}
+
+async function load(): Promise<void> {
+  const id = ++requestId
+  loading.value = true
+  error.value = null
+  try {
+    const next = await fetchData()
+    if (id !== requestId) return
+    data.value = next
   } catch (err) {
-    error.value = (err as ApiError).message
+    if (id === requestId) error.value = (err as ApiError).message
   } finally {
-    loading.value = false
+    if (id === requestId) loading.value = false
   }
 }
+
+async function refreshSilently(): Promise<void> {
+  if (loading.value) return
+  const id = ++requestId
+  try {
+    const next = await fetchData()
+    if (id !== requestId) return
+    assignIfChanged(data, next)
+    error.value = null
+  } catch {
+    return
+  }
+}
+
+watch(() => props.refreshKey, () => void refreshSilently())
 
 watch(() => [props.from, props.to, props.botId], () => { void load() }, { immediate: true })
 
