@@ -4,6 +4,7 @@ type IconName =
   | 'conversations'
   | 'customers'
   | 'leads'
+  | 'board'
   | 'cases'
   | 'calendar'
   | 'sales'
@@ -48,6 +49,11 @@ defineProps<{ name: IconName }>()
       <circle cx="12" cy="12" r="10" />
       <circle cx="12" cy="12" r="6" />
       <circle cx="12" cy="12" r="2" />
+    </template>
+    <template v-else-if="name === 'board'">
+      <rect x="3" y="3" width="5" height="18" rx="1" />
+      <rect x="10" y="3" width="5" height="12" rx="1" />
+      <rect x="17" y="3" width="4" height="8" rx="1" />
     </template>
     <template v-else-if="name === 'cases'">
       <circle cx="12" cy="12" r="10" />
