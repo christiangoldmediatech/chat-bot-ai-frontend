@@ -13,7 +13,12 @@ const props = defineProps<{
   timezone: string
   now: number
   conversationBase: string
+  canMark?: boolean
 }>()
+
+const emit = defineEmits<{ mark: [JourneyCard] }>()
+
+const NuxtLink = resolveComponent('NuxtLink')
 
 const { t, locale } = useI18n()
 
@@ -83,6 +88,21 @@ const OUTCOME_STYLES: Record<JourneyAppointmentOutcome, {
   },
 }
 
+const needsMarking = computed(() =>
+  Boolean(props.canMark)
+  && props.card.appointment?.outcome === 'UNMARKED'
+  && Boolean(props.card.appointment.id),
+)
+const rootAttrs = computed(() =>
+  needsMarking.value
+    ? { type: 'button' }
+    : { to: `${props.conversationBase}/${props.card.conversationId}` },
+)
+
+function onActivate(): void {
+  if (needsMarking.value) emit('mark', props.card)
+}
+
 const tags = computed(() => TAG_ORDER.filter(type => props.card.activities.includes(type)))
 
 const title = computed(() =>
@@ -127,11 +147,13 @@ const appointment = computed(() => {
 </script>
 
 <template>
-  <NuxtLink
-    :to="`${conversationBase}/${card.conversationId}`"
-    :title="$t('journeyBoard.card.open')"
-    class="group relative isolate block shrink-0 overflow-hidden rounded-xl border border-white/70 bg-white/55 p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05),0_8px_24px_-16px_rgba(15,23,42,0.25),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-slate-900/5 backdrop-blur-xl backdrop-saturate-150 transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 motion-reduce:transform-none motion-reduce:transition-none"
+  <component
+    :is="needsMarking ? 'button' : NuxtLink"
+    v-bind="rootAttrs"
+    :title="needsMarking ? $t('journeyBoard.card.mark') : $t('journeyBoard.card.open')"
+    class="group relative isolate block w-full shrink-0 text-left overflow-hidden rounded-xl border border-white/70 bg-white/55 p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.05),0_8px_24px_-16px_rgba(15,23,42,0.25),inset_0_1px_0_rgba(255,255,255,0.9)] ring-1 ring-slate-900/5 backdrop-blur-xl backdrop-saturate-150 transition duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 motion-reduce:transform-none motion-reduce:transition-none"
     :class="STAGE_STYLES[stage].glow"
+    @click="onActivate"
   >
     <span
       class="pointer-events-none absolute -right-10 -top-12 -z-10 size-28 rounded-full blur-2xl"
@@ -207,7 +229,7 @@ const appointment = computed(() => {
         :class="OUTCOME_STYLES[appointment.outcome].chip"
       >
         <span class="size-1.5 rounded-full" :class="OUTCOME_STYLES[appointment.outcome].dot" aria-hidden="true" />
-        {{ $t(`journeyBoard.outcome.${appointment.outcome}`) }}
+        {{ needsMarking ? $t('journeyBoard.card.mark') : $t(`journeyBoard.outcome.${appointment.outcome}`) }}
       </span>
     </div>
 
@@ -237,5 +259,5 @@ const appointment = computed(() => {
         {{ $t('journeyBoard.card.human') }}
       </li>
     </ul>
-  </NuxtLink>
+  </component>
 </template>

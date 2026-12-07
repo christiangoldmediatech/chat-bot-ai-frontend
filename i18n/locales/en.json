@@ -1964,6 +1964,13 @@
       "newBlock": "New block",
       "newAppointment": "New appointment",
       "manualBadge": "Created manually",
+      "markOutcome": {
+        "title": "Appointment outcome",
+        "warning": "This action cannot be undone from the panel.",
+        "notePlaceholder": "Note (optional)",
+        "back": "Back",
+        "confirm": "Confirm"
+      },
       "cancelAppointment": {
         "action": "Cancel appointment",
         "confirmTitle": "Cancel this appointment?",
@@ -4040,7 +4047,8 @@
       "tagsLabel": "Asked about",
       "contact": "Contact: {name}",
       "returning": "Returning customer",
-      "open": "Open conversation"
+      "open": "Open conversation",
+      "mark": "Mark"
     },
     "stagesLabel": "Stages",
     "outcome": {
@@ -4053,6 +4061,20 @@
     "monthPlaceholder": "Choose month",
     "yearLabel": "Year",
     "wholeYear": "Whole year",
-    "customFilter": "Custom filter"
+    "customFilter": "Custom filter",
+    "mark": {
+      "title": "Mark the appointment outcome",
+      "choose": "What happened with the appointment?",
+      "notePlaceholder": "Optional: anything worth remembering about this appointment",
+      "warning": "This action cannot be undone from the panel.",
+      "cancel": "Cancel",
+      "confirm": "Save",
+      "noteLabel": "Note",
+      "hint": {
+        "COMPLETED": "The customer came to the appointment.",
+        "NO_SHOW": "The customer did not show up.",
+        "RESCHEDULED": "The appointment moved to another date."
+      }
+    }
   }
 }

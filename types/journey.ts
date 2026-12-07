@@ -10,6 +10,7 @@ export type JourneyActivityType =
 export type JourneyAppointmentOutcome = 'PENDING' | 'ATTENDED' | 'NO_SHOW' | 'UNMARKED'
 
 export interface JourneyAppointment {
+  id?: string
   startTime: string
   topic: string | null
   outcome: JourneyAppointmentOutcome
