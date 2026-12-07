@@ -1964,6 +1964,13 @@
       "newBlock": "Nuevo bloqueo",
       "newAppointment": "Nueva cita",
       "manualBadge": "Creada manualmente",
+      "markOutcome": {
+        "title": "Resultado de la cita",
+        "warning": "Esta acción no se puede revertir desde el panel.",
+        "notePlaceholder": "Nota (opcional)",
+        "back": "Volver",
+        "confirm": "Confirmar"
+      },
       "cancelAppointment": {
         "action": "Cancelar cita",
         "confirmTitle": "¿Cancelar esta cita?",
@@ -4040,7 +4047,8 @@
       "tagsLabel": "Consultó sobre",
       "contact": "Contacto: {name}",
       "returning": "Cliente recurrente",
-      "open": "Ver conversación"
+      "open": "Ver conversación",
+      "mark": "Marcar"
     },
     "stagesLabel": "Etapas",
     "outcome": {
@@ -4053,6 +4061,20 @@
     "monthPlaceholder": "Elegir mes",
     "yearLabel": "Año",
     "wholeYear": "Todo el año",
-    "customFilter": "Filtro personalizado"
+    "customFilter": "Filtro personalizado",
+    "mark": {
+      "title": "Marcar resultado de la cita",
+      "choose": "¿Qué pasó con la cita?",
+      "notePlaceholder": "Opcional: algo que valga la pena recordar de esta cita",
+      "warning": "Esta acción no se puede revertir desde el panel.",
+      "cancel": "Cancelar",
+      "confirm": "Guardar",
+      "noteLabel": "Nota",
+      "hint": {
+        "COMPLETED": "El cliente vino a la cita.",
+        "NO_SHOW": "El cliente no se presentó.",
+        "RESCHEDULED": "La cita se movió a otra fecha."
+      }
+    }
   }
 }

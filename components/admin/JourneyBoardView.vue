@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { DateTime } from 'luxon'
 import type { ApiError } from '~/types/api'
-import type { JourneyBoard, JourneyColumn, JourneyStage } from '~/types/journey'
+import type { JourneyBoard, JourneyCard, JourneyColumn, JourneyStage } from '~/types/journey'
+import type { MeetingOutcome } from '~/types/meeting'
 import {
   JOURNEY_BOARD_MAX_LIMIT,
   JOURNEY_BOARD_PAGE_SIZE,
@@ -17,6 +18,7 @@ const boardApi = useJourneyBoard(props.tenantId)
 const conversationBase = props.tenantId
   ? `/superadmin/companies/${props.tenantId}/conversations`
   : '/admin/conversations'
+const canMark = !props.tenantId
 const businessTimezone = useBusinessTimezone()
 const route = useRoute()
 
@@ -244,6 +246,97 @@ const canLoadMore = computed(() =>
   && columns.value.some(column => column.cards.length < column.total),
 )
 
+const MARK_OPTIONS: {
+  value: MeetingOutcome
+  label: string
+  hint: string
+  icon: 'check' | 'cross' | 'cycle'
+  idle: string
+  active: string
+  badge: string
+}[] = [
+  {
+    value: 'COMPLETED',
+    label: 'meetings.outcome.attended',
+    hint: 'journeyBoard.mark.hint.COMPLETED',
+    icon: 'check',
+    idle: 'bg-emerald-50 text-emerald-700',
+    active: 'bg-emerald-50/80 ring-2 ring-emerald-500',
+    badge: 'bg-emerald-600 text-white',
+  },
+  {
+    value: 'NO_SHOW',
+    label: 'meetings.outcome.noShow',
+    hint: 'journeyBoard.mark.hint.NO_SHOW',
+    icon: 'cross',
+    idle: 'bg-rose-50 text-rose-700',
+    active: 'bg-rose-50/80 ring-2 ring-rose-500',
+    badge: 'bg-rose-600 text-white',
+  },
+  {
+    value: 'RESCHEDULED',
+    label: 'meetings.outcome.rescheduled',
+    hint: 'journeyBoard.mark.hint.RESCHEDULED',
+    icon: 'cycle',
+    idle: 'bg-slate-100 text-slate-700',
+    active: 'bg-slate-50 ring-2 ring-slate-600',
+    badge: 'bg-slate-700 text-white',
+  },
+]
+
+const meetingsApi = useMeetings()
+const markCard = ref<JourneyCard | null>(null)
+const markChoice = ref<MeetingOutcome | null>(null)
+const markNote = ref('')
+const marking = ref(false)
+const markError = ref<string | null>(null)
+
+const markSummary = computed(() => {
+  const card = markCard.value
+  if (!card?.appointment) return null
+  const start = DateTime.fromISO(card.appointment.startTime)
+    .setZone(unref(businessTimezone))
+    .setLocale(locale.value)
+  return {
+    name: card.personName?.trim() || card.contactName?.trim() || card.customerPhone,
+    phone: card.customerPhone,
+    day: start.isValid ? start.toFormat('d') : '',
+    month: start.isValid ? start.toFormat('LLL').replace('.', '') : '',
+    when: start.isValid ? start.toFormat('cccc · HH:mm') : '',
+    topic: card.appointment.topic,
+    conversation: `${conversationBase}/${card.conversationId}`,
+  }
+})
+
+function openMark(card: JourneyCard): void {
+  markCard.value = card
+  markChoice.value = null
+  markNote.value = ''
+  markError.value = null
+}
+
+function closeMark(): void {
+  if (marking.value) return
+  markCard.value = null
+}
+
+async function submitMark(): Promise<void> {
+  const appointmentId = markCard.value?.appointment?.id
+  const outcome = markChoice.value
+  if (!appointmentId || !outcome || marking.value) return
+  marking.value = true
+  markError.value = null
+  try {
+    await meetingsApi.markOutcome(appointmentId, outcome, markNote.value.trim() || undefined)
+    markCard.value = null
+    await load(true)
+  } catch (err) {
+    markError.value = (err as ApiError).message
+  } finally {
+    marking.value = false
+  }
+}
+
 function loadMore(): void {
   if (loadingMore.value) return
   loadingMore.value = true
@@ -432,6 +525,8 @@ function loadMore(): void {
               :timezone="businessTimezone"
               :now="now"
               :conversation-base="conversationBase"
+              :can-mark="canMark"
+              @mark="openMark"
             />
             <p
               v-if="column.cards.length === 0"
@@ -460,5 +555,136 @@ function loadMore(): void {
         </button>
       </div>
     </template>
+    <Modal
+      :open="markCard !== null"
+      :title="$t('journeyBoard.mark.title')"
+      size="sm"
+      @close="closeMark"
+    >
+      <form v-if="markSummary" class="space-y-4" @submit.prevent="submitMark">
+        <div class="relative isolate flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-br from-amber-50 via-white to-white p-3 ring-1 ring-amber-200/70">
+          <span class="pointer-events-none absolute -right-8 -top-10 -z-10 size-28 rounded-full bg-amber-300/30 blur-2xl" aria-hidden="true" />
+          <div
+            v-if="markSummary.day"
+            class="flex size-12 shrink-0 flex-col items-center justify-center rounded-xl bg-amber-500 leading-none text-slate-900 shadow-sm"
+            aria-hidden="true"
+          >
+            <span class="text-[9px] font-semibold uppercase tracking-wider">{{ markSummary.month }}</span>
+            <span class="mt-0.5 text-lg font-bold tabular-nums">{{ markSummary.day }}</span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-semibold text-slate-900">{{ markSummary.name }}</p>
+            <p v-if="markSummary.when" class="truncate text-xs font-medium capitalize text-slate-700 tabular-nums">
+              {{ markSummary.when }}
+            </p>
+            <p class="truncate text-[11px] text-slate-500 tabular-nums">
+              <template v-if="markSummary.topic">{{ markSummary.topic }} · </template>{{ markSummary.phone }}
+            </p>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            {{ $t('journeyBoard.mark.choose') }}
+          </legend>
+          <div class="mt-2 space-y-2">
+            <button
+              v-for="option in MARK_OPTIONS"
+              :key="option.value"
+              type="button"
+              class="flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 motion-reduce:transition-none"
+              :class="markChoice === option.value
+                ? option.active
+                : 'bg-white ring-1 ring-slate-200 hover:bg-slate-50 hover:ring-slate-300'"
+              :aria-pressed="markChoice === option.value"
+              @click="markChoice = option.value"
+            >
+              <span
+                class="flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors"
+                :class="markChoice === option.value ? option.badge : option.idle"
+                aria-hidden="true"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="size-4">
+                  <polyline v-if="option.icon === 'check'" points="20 6 9 17 4 12" />
+                  <template v-else-if="option.icon === 'cross'">
+                    <line x1="18" y1="6" x2="6" y2="18" />
+                    <line x1="6" y1="6" x2="18" y2="18" />
+                  </template>
+                  <template v-else>
+                    <polyline points="23 4 23 10 17 10" />
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                  </template>
+                </svg>
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-sm font-semibold text-slate-900">{{ $t(option.label) }}</span>
+                <span class="block text-xs text-slate-500">{{ $t(option.hint) }}</span>
+              </span>
+              <span
+                class="flex size-5 shrink-0 items-center justify-center rounded-full ring-1 transition-colors"
+                :class="markChoice === option.value ? option.badge + ' ring-transparent' : 'bg-white ring-slate-300'"
+                aria-hidden="true"
+              >
+                <span v-if="markChoice === option.value" class="size-1.5 rounded-full bg-white" />
+              </span>
+            </button>
+          </div>
+        </fieldset>
+
+        <div>
+          <label for="journey-mark-note" class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+            {{ $t('journeyBoard.mark.noteLabel') }}
+          </label>
+          <textarea
+            id="journey-mark-note"
+            v-model="markNote"
+            rows="2"
+            maxlength="500"
+            :placeholder="$t('journeyBoard.mark.notePlaceholder')"
+            class="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500"
+          />
+        </div>
+
+        <p class="flex items-start gap-1.5 text-[11px] leading-snug text-slate-500">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mt-px size-3.5 shrink-0 text-amber-500" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12" y2="16" />
+          </svg>
+          {{ $t('journeyBoard.mark.warning') }}
+        </p>
+        <p v-if="markError" class="rounded-lg bg-danger-50 px-3 py-2 text-xs text-danger-700 ring-1 ring-danger-200">{{ markError }}</p>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+          <NuxtLink
+            :to="markSummary.conversation"
+            class="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 transition-colors hover:text-primary-700"
+          >
+            {{ $t('journeyBoard.card.open') }}
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="size-3" aria-hidden="true">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
+          </NuxtLink>
+          <div class="flex gap-2">
+            <button
+              type="button"
+              class="rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100"
+              :disabled="marking"
+              @click="closeMark"
+            >
+              {{ $t('journeyBoard.mark.cancel') }}
+            </button>
+            <button
+              type="submit"
+              class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+              :disabled="!markChoice || marking"
+            >
+              {{ marking ? $t('common.saving') : $t('journeyBoard.mark.confirm') }}
+            </button>
+          </div>
+        </div>
+      </form>
+    </Modal>
   </div>
 </template>

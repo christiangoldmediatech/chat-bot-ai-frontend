@@ -574,6 +574,7 @@ onBeforeUnmount(() => {
       :locale="locale"
       @close="selected = null"
       @cancelled="onAppointmentSaved"
+      @marked="onAppointmentSaved"
     />
 
     <ScheduleBlockModal
