@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ApiError } from '~/types/api'
 import type { CalendarAppointment } from '~/types/calendar'
+import type { MeetingOutcome } from '~/types/meeting'
 
 const props = defineProps<{
   appointment: CalendarAppointment | null
@@ -10,7 +11,7 @@ const props = defineProps<{
   locale: string
 }>()
 
-const emit = defineEmits<{ close: [], cancelled: [string] }>()
+const emit = defineEmits<{ close: [], cancelled: [string], marked: [string] }>()
 
 const cal = useCalendar(props.tenantId)
 const confirmingCancel = ref(false)
@@ -22,9 +23,54 @@ const canCancel = computed(
   () => Boolean(props.botId) && props.appointment?.status === 'CREATED',
 )
 
+const OUTCOMES: { value: MeetingOutcome, label: string, tone: string }[] = [
+  { value: 'COMPLETED', label: 'meetings.outcome.attended', tone: 'bg-emerald-600 text-white hover:bg-emerald-700' },
+  { value: 'NO_SHOW', label: 'meetings.outcome.noShow', tone: 'bg-danger-600 text-white hover:bg-danger-700' },
+  { value: 'RESCHEDULED', label: 'meetings.outcome.rescheduled', tone: 'bg-slate-600 text-white hover:bg-slate-700' },
+]
+const OUTCOME_TITLES: Record<MeetingOutcome, string> = {
+  COMPLETED: 'meetings.outcome.markAttended',
+  NO_SHOW: 'meetings.outcome.markNoShow',
+  RESCHEDULED: 'meetings.outcome.markRescheduled',
+}
+
+const meetingsApi = useMeetings()
+const pendingOutcome = ref<MeetingOutcome | null>(null)
+const outcomeNote = ref('')
+const marking = ref(false)
+const markError = ref<string | null>(null)
+
+const canMark = computed(() => {
+  const appointment = props.appointment
+  return !props.tenantId
+    && appointment?.status === 'CREATED'
+    && new Date(appointment.startsAt).getTime() <= Date.now()
+})
+
+async function onConfirmOutcome(): Promise<void> {
+  const appointment = props.appointment
+  const outcome = pendingOutcome.value
+  if (!appointment || !outcome || marking.value) return
+  marking.value = true
+  markError.value = null
+  try {
+    await meetingsApi.markOutcome(appointment.id, outcome, outcomeNote.value.trim() || undefined)
+    emit('marked', appointment.id)
+    emit('close')
+  } catch (err) {
+    markError.value = (err as ApiError).message
+  } finally {
+    marking.value = false
+  }
+}
+
 watch(
   () => props.appointment?.id,
   () => {
+    pendingOutcome.value = null
+    outcomeNote.value = ''
+    markError.value = null
+    marking.value = false
     confirmingCancel.value = false
     cancelReason.value = ''
     cancelError.value = null
@@ -176,6 +222,52 @@ const statusToneClass = computed(() => {
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 text-slate-400"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
               {{ $t('admin.calendarView.drawer.viewCustomer') }}
             </NuxtLink>
+          </div>
+
+          <div v-if="canMark" class="pt-2 border-t border-slate-200 space-y-2">
+            <p class="text-xs font-medium text-slate-500">{{ $t('admin.calendarView.markOutcome.title') }}</p>
+            <div v-if="!pendingOutcome" class="grid grid-cols-3 gap-2">
+              <button
+                v-for="option in OUTCOMES"
+                :key="option.value"
+                type="button"
+                class="rounded-lg px-2 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+                :class="option.tone"
+                @click="pendingOutcome = option.value"
+              >
+                {{ $t(option.label) }}
+              </button>
+            </div>
+            <div v-else class="rounded-xl bg-slate-50 ring-1 ring-slate-200 px-4 py-3 space-y-2">
+              <p class="text-sm font-medium text-slate-900">{{ $t(OUTCOME_TITLES[pendingOutcome]) }}</p>
+              <p class="text-xs text-slate-600">{{ $t('admin.calendarView.markOutcome.warning') }}</p>
+              <textarea
+                v-model="outcomeNote"
+                rows="2"
+                maxlength="500"
+                :placeholder="$t('admin.calendarView.markOutcome.notePlaceholder')"
+                class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+              />
+              <p v-if="markError" class="text-xs text-danger-700">{{ markError }}</p>
+              <div class="flex justify-end gap-2">
+                <button
+                  type="button"
+                  class="rounded-lg px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100"
+                  :disabled="marking"
+                  @click="pendingOutcome = null"
+                >
+                  {{ $t('admin.calendarView.markOutcome.back') }}
+                </button>
+                <button
+                  type="button"
+                  class="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+                  :disabled="marking"
+                  @click="onConfirmOutcome"
+                >
+                  {{ marking ? $t('common.saving') : $t('admin.calendarView.markOutcome.confirm') }}
+                </button>
+              </div>
+            </div>
           </div>
 
           <div v-if="canCancel" class="pt-2 border-t border-slate-200 space-y-2">
