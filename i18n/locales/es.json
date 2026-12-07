@@ -755,6 +755,7 @@
     "schedule": "Horario de atención",
     "cases": "Casos",
     "leads": "Leads",
+    "board": "Tablero",
     "company": "Empresa",
     "myCompany": "Mi empresa",
     "profile": "Perfil",
@@ -3578,6 +3579,7 @@
         "navCustomers": "Clientes",
         "navConversations": "Conversaciones",
         "navMeetings": "Citas",
+        "navBoard": "Tablero",
         "navBilling": "Facturación"
       },
       "hero": {
@@ -3594,6 +3596,7 @@
         "casesHint": "Escalaciones y transferencia a humano",
         "leadsHint": "Contactos con intención comercial y sincronización CRM",
         "meetingsHint": "Reservas hechas por los bots",
+        "boardHint": "Estado de cada cliente del bot",
         "billingHint": "Ciclo, pagos y desactivación"
       },
       "createBot": "+ Crear bot",
@@ -3662,6 +3665,12 @@
       "subtitle": "Todas las conversaciones a través de los bots de esta empresa.",
       "readOnlyBadge": "Solo lectura",
       "readOnlyNote": "Los super-administradores observan las conversaciones pero no pueden tomar control, cerrar ni enviar mensajes en nombre del tenant."
+    },
+    "companyBoard": {
+      "back": "← Volver a la empresa",
+      "title": "Tablero",
+      "subtitle": "En qué estado está cada cliente de los bots de esta empresa.",
+      "botLabel": "Bot"
     },
     "companyMeetings": {
       "back": "← Volver a la empresa",
@@ -3992,5 +4001,58 @@
   "security": {
     "warn1": "Actualmente solo puedo ayudarte con información relacionada con nuestro negocio y servicios.",
     "warn2": "Por el momento únicamente puedo responder consultas relacionadas con nuestros productos o servicios."
+  },
+  "journeyBoard": {
+    "title": "Tablero de clientes",
+    "subtitle": "Seguimiento de cada cliente: inició la conversación, consultó algo o agendó una cita. Si vuelve a escribir después de su cita, empieza de nuevo.",
+    "totalLabel": "Clientes",
+    "periodLabel": "Período",
+    "emptyColumn": "Sin clientes en esta etapa para el período.",
+    "showing": "Mostrando {shown} de {total}",
+    "loadMore": "Cargar más",
+    "stage": {
+      "STARTED": {
+        "title": "Inició conversación",
+        "hint": "Escribió y aún no consultó nada concreto.",
+        "short": "Inició"
+      },
+      "CONSULTED": {
+        "title": "Consultó",
+        "hint": "Preguntó algo; las etiquetas indican qué.",
+        "short": "Consultó"
+      },
+      "BOOKED": {
+        "title": "Con cita agendada",
+        "hint": "Agendó una cita: pendiente, atendida o no asistió.",
+        "short": "Con cita"
+      }
+    },
+    "activity": {
+      "HOURS_ASKED": "Horarios",
+      "SERVICES_ASKED": "Servicios e información",
+      "PRICE_ASKED": "Precios",
+      "BOOKING_REQUESTED": "Pidió cita",
+      "ADVISOR_REQUESTED": "Pidió un asesor"
+    },
+    "card": {
+      "lastMessage": "Último mensaje: {time}",
+      "human": "Con asesor",
+      "tagsLabel": "Consultó sobre",
+      "contact": "Contacto: {name}",
+      "returning": "Cliente recurrente",
+      "open": "Ver conversación"
+    },
+    "stagesLabel": "Etapas",
+    "outcome": {
+      "PENDING": "Pendiente",
+      "ATTENDED": "Atendida",
+      "NO_SHOW": "No asistió",
+      "UNMARKED": "Sin marcar"
+    },
+    "monthLabel": "Mes",
+    "monthPlaceholder": "Elegir mes",
+    "yearLabel": "Año",
+    "wholeYear": "Todo el año",
+    "customFilter": "Filtro personalizado"
   }
 }

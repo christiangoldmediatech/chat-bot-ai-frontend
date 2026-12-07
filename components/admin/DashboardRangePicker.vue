@@ -36,7 +36,8 @@ const TONE_STYLES = {
 const props = withDefaults(defineProps<{
   modelValue: { from: string; to: string }
   tone?: 'light' | 'dark'
-}>(), { tone: 'light' })
+  showCustom?: boolean
+}>(), { tone: 'light', showCustom: true })
 const emit = defineEmits<{
   'update:modelValue': [v: { from: string; to: string }]
 }>()
@@ -145,7 +146,13 @@ function reset(): void {
   apply(DEFAULT_PRESET)
 }
 
-defineExpose({ syncRollingRange, isDefault, reset })
+function applyCustomRange(fromYmd: string, toYmd: string): void {
+  customFrom.value = fromYmd
+  customTo.value = toYmd
+  apply('custom')
+}
+
+defineExpose({ syncRollingRange, isDefault, reset, applyCustomRange })
 
 onMounted(() => {
   const q = route.query
@@ -186,6 +193,7 @@ onMounted(() => {
       </button>
     </div>
     <div
+      v-show="showCustom"
       class="inline-flex items-center gap-1 rounded-xl p-1 text-xs transition-colors"
       :class="[styles.group, preset === 'custom' ? styles.customActive : '']"
     >

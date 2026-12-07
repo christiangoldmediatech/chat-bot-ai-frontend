@@ -755,6 +755,7 @@
     "schedule": "Business hours",
     "cases": "Cases",
     "leads": "Leads",
+    "board": "Board",
     "company": "Company",
     "myCompany": "My company",
     "profile": "Profile",
@@ -3578,6 +3579,7 @@
         "navCustomers": "Customers",
         "navConversations": "Conversations",
         "navMeetings": "Meetings",
+        "navBoard": "Board",
         "navBilling": "Billing"
       },
       "hero": {
@@ -3594,6 +3596,7 @@
         "casesHint": "Escalations and human-handover",
         "leadsHint": "Commercial-intent contacts and CRM sync",
         "meetingsHint": "Bookings made through bots",
+        "boardHint": "Where each customer of the bot stands",
         "billingHint": "Cycle, payments and deactivation"
       },
       "createBot": "+ Create bot",
@@ -3662,6 +3665,12 @@
       "subtitle": "All conversations across this company's bots.",
       "readOnlyBadge": "Read-only",
       "readOnlyNote": "Super admins observe conversations but cannot take over, close, or send messages on behalf of the tenant."
+    },
+    "companyBoard": {
+      "back": "← Back to company",
+      "title": "Board",
+      "subtitle": "Where each customer of this company's bots stands.",
+      "botLabel": "Bot"
     },
     "companyMeetings": {
       "back": "← Back to company",
@@ -3992,5 +4001,58 @@
   "security": {
     "warn1": "I can currently only help you with information about our business and services.",
     "warn2": "For now, I can only answer questions about our products or services."
+  },
+  "journeyBoard": {
+    "title": "Customer board",
+    "subtitle": "Follow-up of every customer: started the conversation, asked something or booked an appointment. Writing again after an appointment starts a new round.",
+    "totalLabel": "Customers",
+    "periodLabel": "Period",
+    "emptyColumn": "No customers in this stage for the period.",
+    "showing": "Showing {shown} of {total}",
+    "loadMore": "Load more",
+    "stage": {
+      "STARTED": {
+        "title": "Started a conversation",
+        "hint": "Wrote in and has not asked anything specific yet.",
+        "short": "Started"
+      },
+      "CONSULTED": {
+        "title": "Consulted",
+        "hint": "Asked something; the tags say what.",
+        "short": "Consulted"
+      },
+      "BOOKED": {
+        "title": "Appointment booked",
+        "hint": "Booked an appointment: pending, attended or no-show.",
+        "short": "Booked"
+      }
+    },
+    "activity": {
+      "HOURS_ASKED": "Hours",
+      "SERVICES_ASKED": "Services and information",
+      "PRICE_ASKED": "Prices",
+      "BOOKING_REQUESTED": "Asked to book",
+      "ADVISOR_REQUESTED": "Asked for an advisor"
+    },
+    "card": {
+      "lastMessage": "Last message: {time}",
+      "human": "With advisor",
+      "tagsLabel": "Asked about",
+      "contact": "Contact: {name}",
+      "returning": "Returning customer",
+      "open": "Open conversation"
+    },
+    "stagesLabel": "Stages",
+    "outcome": {
+      "PENDING": "Pending",
+      "ATTENDED": "Attended",
+      "NO_SHOW": "No-show",
+      "UNMARKED": "Not marked"
+    },
+    "monthLabel": "Month",
+    "monthPlaceholder": "Choose month",
+    "yearLabel": "Year",
+    "wholeYear": "Whole year",
+    "customFilter": "Custom filter"
   }
 }
