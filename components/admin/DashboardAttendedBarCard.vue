@@ -10,6 +10,7 @@ const props = defineProps<{
   botId?: string
   tenantId?: string
   fillHeight?: boolean
+  refreshKey?: number
 }>()
 
 const { t } = useI18n()
@@ -21,22 +22,46 @@ const data = ref<MetricsTimeseriesResponse | null>(null)
 const loading = ref(true)
 const error = ref<string | null>(null)
 
-async function load(): Promise<void> {
-  loading.value = true
-  error.value = null
-  try {
-    data.value = await metrics.timeseries('meetingsHeld', {
+let requestId = 0
+
+function fetchData(): Promise<MetricsTimeseriesResponse> {
+  return metrics.timeseries('meetingsHeld', {
       from: props.from,
       to: props.to,
       interval: props.interval,
       botId: props.botId,
     })
+}
+
+async function load(): Promise<void> {
+  const id = ++requestId
+  loading.value = true
+  error.value = null
+  try {
+    const next = await fetchData()
+    if (id !== requestId) return
+    data.value = next
   } catch (err) {
-    error.value = (err as ApiError).message
+    if (id === requestId) error.value = (err as ApiError).message
   } finally {
-    loading.value = false
+    if (id === requestId) loading.value = false
   }
 }
+
+async function refreshSilently(): Promise<void> {
+  if (loading.value) return
+  const id = ++requestId
+  try {
+    const next = await fetchData()
+    if (id !== requestId) return
+    assignIfChanged(data, next)
+    error.value = null
+  } catch {
+    return
+  }
+}
+
+watch(() => props.refreshKey, () => void refreshSilently())
 
 watch(() => [props.from, props.to, props.interval, props.botId], () => { void load() }, { immediate: true })
 

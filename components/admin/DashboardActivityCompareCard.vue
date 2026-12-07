@@ -10,6 +10,7 @@ const props = defineProps<{
   botId?: string
   tenantId?: string
   fillHeight?: boolean
+  refreshKey?: number
 }>()
 
 const { t } = useI18n()
@@ -30,22 +31,47 @@ const seriesB = ref<MetricsTimeseriesResponse | null>(null)
 const loading = ref(true)
 const error = ref<string | null>(null)
 
+let requestId = 0
+
+function fetchPair(): Promise<[MetricsTimeseriesResponse, MetricsTimeseriesResponse]> {
+  const query = { from: props.from, to: props.to, interval: props.interval, botId: props.botId }
+  return Promise.all([
+    metrics.timeseries(activePair.value.a, query),
+    metrics.timeseries(activePair.value.b, query),
+  ])
+}
+
 async function load(): Promise<void> {
+  const id = ++requestId
   loading.value = true
   error.value = null
   try {
-    const [a, b] = await Promise.all([
-      metrics.timeseries(activePair.value.a, { from: props.from, to: props.to, interval: props.interval, botId: props.botId }),
-      metrics.timeseries(activePair.value.b, { from: props.from, to: props.to, interval: props.interval, botId: props.botId }),
-    ])
+    const [a, b] = await fetchPair()
+    if (id !== requestId) return
     seriesA.value = a
     seriesB.value = b
   } catch (err) {
-    error.value = (err as ApiError).message
+    if (id === requestId) error.value = (err as ApiError).message
   } finally {
-    loading.value = false
+    if (id === requestId) loading.value = false
   }
 }
+
+async function refreshSilently(): Promise<void> {
+  if (loading.value) return
+  const id = ++requestId
+  try {
+    const [a, b] = await fetchPair()
+    if (id !== requestId) return
+    assignIfChanged(seriesA, a)
+    assignIfChanged(seriesB, b)
+    error.value = null
+  } catch {
+    return
+  }
+}
+
+watch(() => props.refreshKey, () => void refreshSilently())
 
 watch(() => [props.from, props.to, props.interval, props.botId, activePair.value.key], () => { void load() }, { immediate: true })
 
