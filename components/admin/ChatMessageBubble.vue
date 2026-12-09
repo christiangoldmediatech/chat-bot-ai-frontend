@@ -19,7 +19,7 @@ const isUser = computed(() => props.message.role === 'USER')
 
 const HTTP_NOT_FOUND = 404
 
-// ── Lazy-fetched preview URL for outbound media ─────────────────────────────
+// ── Lazy-fetched preview URL for stored media ─────────────────────────────
 const previewUrl = ref<string | null>(null)
 const previewError = ref<string | null>(null)
 const fetchingPreview = ref(false)
@@ -27,10 +27,6 @@ const fetchingPreview = ref(false)
 async function loadPreviewUrl(): Promise<void> {
   if (previewUrl.value || fetchingPreview.value) return
   if (!props.message.mediaRef) return
-  // Only assistant-outbound rows have a MediaAsset.id in mediaRef; user-inbound
-  // rows carry Meta's media_id which needs a different endpoint (out of scope
-  // for F7 — surface a placeholder for now).
-  if (props.message.role !== 'ASSISTANT') return
   if (kind.value === 'LOCATION' || kind.value === 'TEXT') return
 
   fetchingPreview.value = true
@@ -50,6 +46,13 @@ async function loadPreviewUrl(): Promise<void> {
 
 onMounted(() => {
   void loadPreviewUrl()
+})
+
+const IMAGE_PLACEHOLDER = '[imagen]'
+
+const imageCaption = computed<string>(() => {
+  const content = props.message.content ?? ''
+  return previewUrl.value && content === IMAGE_PLACEHOLDER ? '' : content
 })
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -153,7 +156,7 @@ function closeLightbox(): void {
       </svg>
       <span>{{ fetchingPreview ? $t('admin.chat.loadingImage') : previewError ? previewError : $t('admin.chat.image') }}</span>
     </div>
-    <p v-if="message.content" class="whitespace-pre-wrap">{{ message.content }}</p>
+    <p v-if="imageCaption" class="whitespace-pre-wrap">{{ imageCaption }}</p>
   </div>
 
   <!-- DOCUMENT -->
