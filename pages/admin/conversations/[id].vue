@@ -12,6 +12,7 @@ definePageMeta({
 })
 
 const route = useRoute()
+const cameFromBoard = computed(() => route.query.from === 'board')
 const conversationsApi = useConversations()
 const id = route.params.id as string
 
@@ -200,10 +201,10 @@ function statusBadgeClass(s: ConversationStatus): string {
 <template>
   <div>
     <NuxtLink
-      to="/admin/conversations"
+      :to="cameFromBoard ? '/admin/board' : '/admin/conversations'"
       class="text-sm text-slate-500 hover:text-slate-700"
     >
-      {{ $t('conversations.detail.back') }}
+      {{ cameFromBoard ? $t('conversations.detail.backToBoard') : $t('conversations.detail.back') }}
     </NuxtLink>
 
     <p

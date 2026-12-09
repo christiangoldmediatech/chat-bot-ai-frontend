@@ -2810,6 +2810,7 @@
     },
     "detail": {
       "back": "← Volver a conversaciones",
+      "backToBoard": "← Volver al tablero",
       "actionsTitle": "Acciones",
       "takeOver": "Tomar conversación (HUMAN)",
       "handBack": "Devolver al bot",
