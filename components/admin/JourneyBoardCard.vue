@@ -96,7 +96,12 @@ const needsMarking = computed(() =>
 const rootAttrs = computed(() =>
   needsMarking.value
     ? { type: 'button' }
-    : { to: `${props.conversationBase}/${props.card.conversationId}` },
+    : {
+        to: {
+          path: `${props.conversationBase}/${props.card.conversationId}`,
+          query: { from: 'board' },
+        },
+      },
 )
 
 function onActivate(): void {

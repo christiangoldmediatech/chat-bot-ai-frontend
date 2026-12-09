@@ -2810,6 +2810,7 @@
     },
     "detail": {
       "back": "← Back to conversations",
+      "backToBoard": "← Back to board",
       "actionsTitle": "Actions",
       "takeOver": "Take over (HUMAN)",
       "handBack": "Hand back to bot",
