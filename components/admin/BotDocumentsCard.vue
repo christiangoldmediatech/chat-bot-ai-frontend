@@ -33,6 +33,11 @@ const viewing = ref<DocumentContent | null>(null)
 const viewingMeta = ref<DocumentItem | null>(null)
 const fetchingContent = ref<string | null>(null)
 const viewError = ref<string | null>(null)
+const renderedMarkdown = computed<string | null>(() => {
+  const doc = viewing.value
+  if (!doc?.content || !isMarkdownFile(doc.fileType, doc.fileName)) return null
+  return renderMarkdown(doc.content)
+})
 
 async function load(): Promise<void> {
   loading.value = true
@@ -449,7 +454,9 @@ onMounted(() => {
 
             <!-- Content: glass card with high-contrast text for comfortable reading -->
             <article v-else-if="viewing" class="rounded-2xl bg-white/90 backdrop-blur-xl ring-1 ring-white/60 shadow-glass">
-              <pre class="whitespace-pre-wrap break-words font-mono text-sm sm:text-[15px] text-slate-800 leading-7 select-all p-5 sm:p-8">{{ viewing.content }}</pre>
+              <!-- eslint-disable-next-line vue/no-v-html -->
+              <div v-if="renderedMarkdown !== null" class="markdown-body p-5 sm:p-8" v-html="renderedMarkdown" />
+              <pre v-else class="whitespace-pre-wrap break-words font-mono text-sm sm:text-[15px] text-slate-800 leading-7 select-all p-5 sm:p-8">{{ viewing.content }}</pre>
             </article>
           </div>
         </div>
@@ -488,3 +495,75 @@ onMounted(() => {
     />
   </section>
 </template>
+
+<style scoped>
+.markdown-body {
+  @apply break-words text-[15px] leading-7 text-slate-800;
+}
+.markdown-body > :deep(:first-child) {
+  @apply mt-0;
+}
+.markdown-body > :deep(:last-child) {
+  @apply mb-0;
+}
+.markdown-body :deep(h1) {
+  @apply mb-4 mt-8 text-2xl font-semibold leading-tight text-slate-900;
+}
+.markdown-body :deep(h2) {
+  @apply mb-3 mt-8 border-b border-slate-200 pb-2 text-xl font-semibold leading-tight text-slate-900;
+}
+.markdown-body :deep(h3) {
+  @apply mb-2 mt-6 text-lg font-semibold text-slate-900;
+}
+.markdown-body :deep(h4),
+.markdown-body :deep(h5),
+.markdown-body :deep(h6) {
+  @apply mb-2 mt-5 text-base font-semibold text-slate-900;
+}
+.markdown-body :deep(p) {
+  @apply my-3;
+}
+.markdown-body :deep(ul) {
+  @apply my-3 list-disc pl-6;
+}
+.markdown-body :deep(ol) {
+  @apply my-3 list-decimal pl-6;
+}
+.markdown-body :deep(li) {
+  @apply my-1;
+}
+.markdown-body :deep(li > ul),
+.markdown-body :deep(li > ol) {
+  @apply my-1;
+}
+.markdown-body :deep(strong) {
+  @apply font-semibold text-slate-900;
+}
+.markdown-body :deep(a) {
+  @apply text-primary-700 underline underline-offset-2;
+}
+.markdown-body :deep(blockquote) {
+  @apply my-4 border-l-4 border-slate-300 pl-4 text-slate-600;
+}
+.markdown-body :deep(hr) {
+  @apply my-6 border-slate-200;
+}
+.markdown-body :deep(code) {
+  @apply rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[13px] text-slate-900;
+}
+.markdown-body :deep(pre) {
+  @apply my-4 overflow-x-auto rounded-xl bg-slate-900 p-4 text-[13px] leading-6 text-slate-100;
+}
+.markdown-body :deep(pre code) {
+  @apply bg-transparent p-0 text-inherit;
+}
+.markdown-body :deep(table) {
+  @apply my-4 block w-full overflow-x-auto border-collapse text-sm;
+}
+.markdown-body :deep(th) {
+  @apply border border-slate-200 bg-slate-50 px-3 py-2 text-left font-semibold text-slate-900;
+}
+.markdown-body :deep(td) {
+  @apply border border-slate-200 px-3 py-2 align-top;
+}
+</style>
