@@ -15,7 +15,6 @@ export interface DocumentContent {
   fileName: string
   fileType: string
   chunkCount: number
-  // Stored chunks joined with double newlines. Empty for non-READY docs.
   content: string
 }
 
