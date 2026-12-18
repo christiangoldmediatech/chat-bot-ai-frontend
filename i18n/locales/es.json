@@ -3588,6 +3588,7 @@
         "navCases": "Casos",
         "navLeads": "Leads",
         "navCustomers": "Clientes",
+        "navDashboard": "Dashboard",
         "navConversations": "Conversaciones",
         "navMeetings": "Citas",
         "navBoard": "Tablero",
@@ -3604,6 +3605,7 @@
         "title": "Secciones",
         "subtitle": "Salta a un área específica de este tenant.",
         "customersHint": "Contactos a través de todos los bots",
+        "dashboardHint": "El dashboard que ve este tenant",
         "conversationsHint": "Chats de todos los bots (solo lectura)",
         "casesHint": "Escalaciones y transferencia a humano",
         "leadsHint": "Contactos con intención comercial y sincronización CRM",
@@ -3683,6 +3685,12 @@
       "back": "← Volver a la empresa",
       "title": "Seguimientos",
       "subtitle": "Seguimientos automáticos que los bots de esta empresa hacen en cada chat.",
+      "botLabel": "Bot"
+    },
+    "companyDashboard": {
+      "back": "← Volver a la empresa",
+      "title": "Dashboard",
+      "subtitle": "El mismo dashboard que ve esta empresa en su panel de administración.",
       "botLabel": "Bot"
     },
     "companyBoard": {
