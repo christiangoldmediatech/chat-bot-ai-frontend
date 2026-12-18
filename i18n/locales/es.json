@@ -4021,6 +4021,15 @@
     "warn2": "Por el momento únicamente puedo responder consultas relacionadas con nuestros productos o servicios."
   },
   "followups": {
+    "range": {
+      "label": "Período",
+      "recent": "Últimos {days} días",
+      "custom": "Personalizado",
+      "from": "Desde",
+      "to": "Hasta",
+      "recentHint": "Incluye los seguimientos de los últimos {days} días y los programados para los próximos días.",
+      "invalid": "La fecha inicial no puede ser posterior a la fecha final."
+    },
     "title": "Seguimientos",
     "subtitle": "Seguimientos automáticos de cada chat: cuáles están pendientes, a qué hora se enviarán y cuáles ya se enviaron.",
     "totalLabel": "Seguimientos",

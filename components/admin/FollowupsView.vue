@@ -33,7 +33,39 @@ const STATUS_TABS: Record<FollowupStatus, { active: string, count: string }> = {
   },
 }
 
+const RECENT_DAYS = 30
+
+type RangeMode = 'recent' | 'custom'
+
 const activeStatus = ref<FollowupStatus>('PENDING')
+const rangeMode = ref<RangeMode>('recent')
+const customFrom = ref('')
+const customTo = ref('')
+
+const rangeValid = computed(() => assertDateRangeValid(customFrom.value, customTo.value))
+
+const dateRange = computed<{ dateFrom?: string, dateTo?: string }>(() => {
+  if (rangeMode.value === 'recent') {
+    const from = DateTime.now().setZone(unref(businessTimezone)).minus({ days: RECENT_DAYS }).toISODate()
+    return from ? { dateFrom: from } : {}
+  }
+  if (!rangeValid.value) return {}
+  return {
+    ...(customFrom.value ? { dateFrom: customFrom.value } : {}),
+    ...(customTo.value ? { dateTo: customTo.value } : {}),
+  }
+})
+
+const rangeKey = computed(() => `${dateRange.value.dateFrom ?? ''}|${dateRange.value.dateTo ?? ''}`)
+
+function setRangeMode(mode: RangeMode): void {
+  if (mode === 'custom' && !customFrom.value && !customTo.value) {
+    const today = DateTime.now().setZone(unref(businessTimezone))
+    customFrom.value = today.minus({ days: RECENT_DAYS }).toISODate() ?? ''
+    customTo.value = today.toISODate() ?? ''
+  }
+  rangeMode.value = mode
+}
 const page = ref(1)
 const data = ref<FollowupList | null>(null)
 const loading = ref(true)
@@ -54,6 +86,7 @@ async function load(silent = false): Promise<boolean> {
     const next = await followupsApi.list({
       botId,
       status: activeStatus.value,
+      ...dateRange.value,
       page: page.value,
       limit: FOLLOWUPS_PAGE_SIZE,
     })
@@ -96,7 +129,7 @@ const lastRefreshedLabel = computed(() =>
 )
 
 watch(
-  () => [props.botId, activeStatus.value] as const,
+  () => [props.botId, activeStatus.value, rangeKey.value] as const,
   ([botId], previous) => {
     if (botId !== previous?.[0]) data.value = null
     if (page.value !== 1) {
@@ -204,6 +237,49 @@ function onPage(delta: number): void {
           </svg>
         </button>
       </div>
+    </div>
+
+    <div class="mt-3 rounded-2xl bg-white ring-1 ring-slate-200 shadow-glass p-3 flex flex-wrap items-end gap-3">
+      <div>
+        <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{{ $t('followups.range.label') }}</p>
+        <div class="mt-1 inline-flex rounded-xl bg-slate-100 p-1" role="group" :aria-label="$t('followups.range.label')">
+          <button
+            v-for="mode in (['recent', 'custom'] as const)"
+            :key="mode"
+            type="button"
+            :aria-pressed="rangeMode === mode"
+            class="min-h-8 rounded-lg px-3 py-1 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+            :class="rangeMode === mode ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+            @click="setRangeMode(mode)"
+          >
+            {{ $t(`followups.range.${mode}`, { days: RECENT_DAYS }) }}
+          </button>
+        </div>
+      </div>
+      <template v-if="rangeMode === 'custom'">
+        <label class="block">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{{ $t('followups.range.from') }}</span>
+          <input
+            v-model="customFrom"
+            type="date"
+            :max="customTo || undefined"
+            class="mt-1 block min-h-9 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30"
+          >
+        </label>
+        <label class="block">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">{{ $t('followups.range.to') }}</span>
+          <input
+            v-model="customTo"
+            type="date"
+            :min="customFrom || undefined"
+            class="mt-1 block min-h-9 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-900 shadow-sm focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30"
+          >
+        </label>
+        <p v-if="!rangeValid" class="basis-full text-xs text-danger-700" role="alert">
+          {{ $t('followups.range.invalid') }}
+        </p>
+      </template>
+      <p v-else class="pb-1.5 text-xs text-slate-500">{{ $t('followups.range.recentHint', { days: RECENT_DAYS }) }}</p>
     </div>
 
     <p v-if="error" class="mt-4 rounded-xl border border-danger-200 bg-danger-50 px-3 py-2 text-sm text-danger-700">
