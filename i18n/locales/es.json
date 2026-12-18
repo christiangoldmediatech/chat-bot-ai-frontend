@@ -756,6 +756,7 @@
     "cases": "Casos",
     "leads": "Leads",
     "board": "Tablero",
+    "followups": "Seguimientos",
     "company": "Empresa",
     "myCompany": "Mi empresa",
     "profile": "Perfil",
@@ -2811,6 +2812,7 @@
     "detail": {
       "back": "← Volver a conversaciones",
       "backToBoard": "← Volver al tablero",
+      "backToFollowups": "← Volver a seguimientos",
       "actionsTitle": "Acciones",
       "takeOver": "Tomar conversación (HUMAN)",
       "handBack": "Devolver al bot",
@@ -3588,6 +3590,7 @@
         "navConversations": "Conversaciones",
         "navMeetings": "Citas",
         "navBoard": "Tablero",
+        "navFollowups": "Seguimientos",
         "navBilling": "Facturación"
       },
       "hero": {
@@ -3605,6 +3608,7 @@
         "leadsHint": "Contactos con intención comercial y sincronización CRM",
         "meetingsHint": "Reservas hechas por los bots",
         "boardHint": "Estado de cada cliente del bot",
+        "followupsHint": "Seguimientos automáticos de cada chat",
         "billingHint": "Ciclo, pagos y desactivación"
       },
       "createBot": "+ Crear bot",
@@ -3673,6 +3677,12 @@
       "subtitle": "Todas las conversaciones a través de los bots de esta empresa.",
       "readOnlyBadge": "Solo lectura",
       "readOnlyNote": "Los super-administradores observan las conversaciones pero no pueden tomar control, cerrar ni enviar mensajes en nombre del tenant."
+    },
+    "companyFollowups": {
+      "back": "← Volver a la empresa",
+      "title": "Seguimientos",
+      "subtitle": "Seguimientos automáticos que los bots de esta empresa hacen en cada chat.",
+      "botLabel": "Bot"
     },
     "companyBoard": {
       "back": "← Volver a la empresa",
@@ -4009,6 +4019,87 @@
   "security": {
     "warn1": "Actualmente solo puedo ayudarte con información relacionada con nuestro negocio y servicios.",
     "warn2": "Por el momento únicamente puedo responder consultas relacionadas con nuestros productos o servicios."
+  },
+  "followups": {
+    "title": "Seguimientos",
+    "subtitle": "Seguimientos automáticos de cada chat: cuáles están pendientes, a qué hora se enviarán y cuáles ya se enviaron.",
+    "totalLabel": "Seguimientos",
+    "tabsLabel": "Estado del seguimiento",
+    "status": {
+      "PENDING": "Pendientes",
+      "SENT": "Enviados",
+      "SKIPPED": "Omitidos"
+    },
+    "hint": {
+      "PENDING": "Seguimientos programados, ordenados por el que se enviará primero.",
+      "SENT": "Seguimientos que ya se enviaron al cliente.",
+      "SKIPPED": "Seguimientos que no se enviaron y el motivo."
+    },
+    "columns": {
+      "customer": "Cliente",
+      "type": "Seguimiento",
+      "status": "Estado",
+      "detail": {
+        "PENDING": "Se enviará",
+        "SENT": "Enviado",
+        "SKIPPED": "Motivo"
+      }
+    },
+    "type": {
+      "interest": {
+        "delay": "1 hora",
+        "title": "Seguimiento de interés"
+      },
+      "booking": {
+        "delay": "3 horas",
+        "title": "Seguimiento de cita sin terminar"
+      }
+    },
+    "stage": {
+      "INTEREST_SHOWN": "El cliente mostró interés",
+      "SLOTS_OFFERED": "Se ofrecieron horarios",
+      "SUMMARY_SENT": "Se envió el resumen de la cita"
+    },
+    "when": {
+      "PENDING": "Programado para",
+      "SENT": "Enviado el",
+      "SKIPPED": "Omitido el",
+      "overdue": "Hora cumplida ({time}); se procesará en breve"
+    },
+    "skipReason": {
+      "DISABLED": "Los seguimientos están desactivados",
+      "CONVERSATION_NOT_FOUND": "La conversación ya no existe",
+      "NOT_BOT_CONTROLLED": "La conversación no está a cargo del bot",
+      "BOT_UNAVAILABLE": "El bot no está disponible",
+      "ALREADY_BOOKED": "El cliente ya tenía una cita agendada",
+      "BOOKED": "El cliente agendó una cita",
+      "ALREADY_FOLLOWED_UP": "Ya se había enviado un seguimiento",
+      "PENDING_CASE": "Hay un caso pendiente",
+      "CUSTOMER_BLOCKED": "El cliente está bloqueado",
+      "HAS_UPCOMING_APPOINTMENT": "El cliente tiene una cita próxima",
+      "NO_INTEREST_SHOWN": "El cliente no mostró interés",
+      "NO_CUSTOMER_MESSAGE": "No hay mensajes del cliente",
+      "CUSTOMER_REPLIED": "El cliente respondió",
+      "WINDOW_CLOSED": "La ventana de 24 horas de WhatsApp se cerró",
+      "WINDOW_CLOSES_BEFORE_OPENING": "La ventana de WhatsApp se cierra antes del horario de atención",
+      "NOTHING_TO_FOLLOW_UP": "No había nada pendiente por dar seguimiento",
+      "CONVERSATION_CHANGED": "La conversación cambió antes del envío",
+      "UNKNOWN": "Otro motivo"
+    },
+    "row": {
+      "open": "Abrir chat",
+      "human": "Atendido por una persona"
+    },
+    "empty": {
+      "PENDING": "No hay seguimientos pendientes.",
+      "SENT": "Aún no se ha enviado ningún seguimiento.",
+      "SKIPPED": "No hay seguimientos omitidos."
+    },
+    "pagination": {
+      "summary": "{total} seguimientos — página {page} / {totalPages}",
+      "previous": "Anterior",
+      "next": "Siguiente"
+    }
   },
   "journeyBoard": {
     "title": "Tablero de clientes",

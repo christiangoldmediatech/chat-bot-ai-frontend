@@ -756,6 +756,7 @@
     "cases": "Cases",
     "leads": "Leads",
     "board": "Board",
+    "followups": "Follow-ups",
     "company": "Company",
     "myCompany": "My company",
     "profile": "Profile",
@@ -2811,6 +2812,7 @@
     "detail": {
       "back": "← Back to conversations",
       "backToBoard": "← Back to board",
+      "backToFollowups": "← Back to follow-ups",
       "actionsTitle": "Actions",
       "takeOver": "Take over (HUMAN)",
       "handBack": "Hand back to bot",
@@ -3588,6 +3590,7 @@
         "navConversations": "Conversations",
         "navMeetings": "Meetings",
         "navBoard": "Board",
+        "navFollowups": "Follow-ups",
         "navBilling": "Billing"
       },
       "hero": {
@@ -3605,6 +3608,7 @@
         "leadsHint": "Commercial-intent contacts and CRM sync",
         "meetingsHint": "Bookings made through bots",
         "boardHint": "Where each customer of the bot stands",
+        "followupsHint": "Automatic follow-ups for each chat",
         "billingHint": "Cycle, payments and deactivation"
       },
       "createBot": "+ Create bot",
@@ -3673,6 +3677,12 @@
       "subtitle": "All conversations across this company's bots.",
       "readOnlyBadge": "Read-only",
       "readOnlyNote": "Super admins observe conversations but cannot take over, close, or send messages on behalf of the tenant."
+    },
+    "companyFollowups": {
+      "back": "← Back to company",
+      "title": "Follow-ups",
+      "subtitle": "Automatic follow-ups this company's bots run on each chat.",
+      "botLabel": "Bot"
     },
     "companyBoard": {
       "back": "← Back to company",
@@ -4009,6 +4019,87 @@
   "security": {
     "warn1": "I can currently only help you with information about our business and services.",
     "warn2": "For now, I can only answer questions about our products or services."
+  },
+  "followups": {
+    "title": "Follow-ups",
+    "subtitle": "Automatic follow-ups for each chat: which are pending, when they will be sent and which were already sent.",
+    "totalLabel": "Follow-ups",
+    "tabsLabel": "Follow-up status",
+    "status": {
+      "PENDING": "Pending",
+      "SENT": "Sent",
+      "SKIPPED": "Skipped"
+    },
+    "hint": {
+      "PENDING": "Scheduled follow-ups, soonest first.",
+      "SENT": "Follow-ups already sent to the customer.",
+      "SKIPPED": "Follow-ups that were not sent, and why."
+    },
+    "columns": {
+      "customer": "Customer",
+      "type": "Follow-up",
+      "status": "Status",
+      "detail": {
+        "PENDING": "Will be sent",
+        "SENT": "Sent",
+        "SKIPPED": "Reason"
+      }
+    },
+    "type": {
+      "interest": {
+        "delay": "1 hour",
+        "title": "Interest follow-up"
+      },
+      "booking": {
+        "delay": "3 hours",
+        "title": "Unfinished booking follow-up"
+      }
+    },
+    "stage": {
+      "INTEREST_SHOWN": "The customer showed interest",
+      "SLOTS_OFFERED": "Time slots were offered",
+      "SUMMARY_SENT": "The booking summary was sent"
+    },
+    "when": {
+      "PENDING": "Scheduled for",
+      "SENT": "Sent on",
+      "SKIPPED": "Skipped on",
+      "overdue": "Due ({time}); it will be processed shortly"
+    },
+    "skipReason": {
+      "DISABLED": "Follow-ups are turned off",
+      "CONVERSATION_NOT_FOUND": "The conversation no longer exists",
+      "NOT_BOT_CONTROLLED": "The conversation is not handled by the bot",
+      "BOT_UNAVAILABLE": "The bot is unavailable",
+      "ALREADY_BOOKED": "The customer already had an appointment",
+      "BOOKED": "The customer booked an appointment",
+      "ALREADY_FOLLOWED_UP": "A follow-up had already been sent",
+      "PENDING_CASE": "There is a pending case",
+      "CUSTOMER_BLOCKED": "The customer is blocked",
+      "HAS_UPCOMING_APPOINTMENT": "The customer has an upcoming appointment",
+      "NO_INTEREST_SHOWN": "The customer showed no interest",
+      "NO_CUSTOMER_MESSAGE": "There are no customer messages",
+      "CUSTOMER_REPLIED": "The customer replied",
+      "WINDOW_CLOSED": "The WhatsApp 24-hour window closed",
+      "WINDOW_CLOSES_BEFORE_OPENING": "The WhatsApp window closes before business hours start",
+      "NOTHING_TO_FOLLOW_UP": "There was nothing left to follow up",
+      "CONVERSATION_CHANGED": "The conversation changed before sending",
+      "UNKNOWN": "Other reason"
+    },
+    "row": {
+      "open": "Open chat",
+      "human": "Handled by a person"
+    },
+    "empty": {
+      "PENDING": "There are no pending follow-ups.",
+      "SENT": "No follow-up has been sent yet.",
+      "SKIPPED": "There are no skipped follow-ups."
+    },
+    "pagination": {
+      "summary": "{total} follow-ups — page {page} / {totalPages}",
+      "previous": "Previous",
+      "next": "Next"
+    }
   },
   "journeyBoard": {
     "title": "Customer board",
