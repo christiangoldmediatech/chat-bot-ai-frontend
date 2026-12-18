@@ -54,6 +54,8 @@ export interface FollowupList {
 export interface FollowupQuery {
   botId: string
   status?: FollowupStatus
+  dateFrom?: string
+  dateTo?: string
   page?: number
   limit?: number
 }

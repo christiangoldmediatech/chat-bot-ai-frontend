@@ -4021,6 +4021,15 @@
     "warn2": "For now, I can only answer questions about our products or services."
   },
   "followups": {
+    "range": {
+      "label": "Period",
+      "recent": "Last {days} days",
+      "custom": "Custom",
+      "from": "From",
+      "to": "To",
+      "recentHint": "Includes follow-ups from the last {days} days and those scheduled for the coming days.",
+      "invalid": "The start date cannot be after the end date."
+    },
     "title": "Follow-ups",
     "subtitle": "Automatic follow-ups for each chat: which are pending, when they will be sent and which were already sent.",
     "totalLabel": "Follow-ups",
