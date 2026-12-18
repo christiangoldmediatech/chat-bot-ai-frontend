@@ -63,13 +63,13 @@ await loadBots()
 
     <template v-else>
       <div class="mt-6 flex flex-col gap-1.5 sm:max-w-xs">
-        <label for="company-meetings-bot" class="text-xs font-semibold uppercase tracking-wider text-slate-300">
+        <label for="company-meetings-bot" class="ml-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-300">
           {{ $t('superadmin.companyMeetings.botLabel') }}
         </label>
         <select
           id="company-meetings-bot"
           v-model="selectedBotId"
-          class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-400"
+          class="h-11 w-full rounded-2xl border border-white/70 bg-white/85 px-3.5 text-sm font-medium text-slate-900 shadow-glass backdrop-blur-xl transition-colors hover:bg-white/95 focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-400/50"
         >
           <option v-for="b in bots" :key="b.id" :value="b.id">{{ b.name }}</option>
         </select>

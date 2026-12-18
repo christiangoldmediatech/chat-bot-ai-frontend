@@ -1963,6 +1963,7 @@
       "today": "Hoy",
       "closed": "Cerrado",
       "newBlock": "Nuevo bloqueo",
+      "appointmentsCount": "{count} cita | {count} citas",
       "newAppointment": "Nueva cita",
       "manualBadge": "Creada manualmente",
       "markOutcome": {
