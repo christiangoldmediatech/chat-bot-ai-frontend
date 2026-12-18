@@ -156,6 +156,13 @@ const quickNav = computed(() => {
       tone: 'indigo',
     },
     {
+      key: 'followups',
+      to: `${base}/followups`,
+      label: t('superadmin.companyDetail.sections.navFollowups'),
+      hint: t('superadmin.companyDetail.quickNav.followupsHint'),
+      tone: 'violet',
+    },
+    {
       key: 'billing',
       to: `${base}/billing`,
       label: t('superadmin.companyDetail.sections.navBilling'),
@@ -354,6 +361,11 @@ await load()
                 <rect x="3" y="3" width="5" height="18" rx="1" />
                 <rect x="10" y="3" width="5" height="12" rx="1" />
                 <rect x="17" y="3" width="4" height="8" rx="1" />
+              </svg>
+              <svg v-else-if="item.key === 'followups'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M12 7v5l3 2" />
               </svg>
               <svg v-else-if="item.key === 'billing'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
                 <rect x="2" y="5" width="20" height="14" rx="2" ry="2" />

@@ -9,7 +9,12 @@ definePageMeta({
 
 const route = useRoute()
 const tenantId = route.params.id as string
-const cameFromBoard = computed(() => route.query.from === 'board')
+const backLink = computed(() => {
+  const base = `/superadmin/companies/${tenantId}`
+  if (route.query.from === 'board') return { to: `${base}/board`, label: 'conversations.detail.backToBoard' }
+  if (route.query.from === 'followups') return { to: `${base}/followups`, label: 'conversations.detail.backToFollowups' }
+  return { to: `${base}/conversations`, label: 'conversations.detail.back' }
+})
 const conversationId = route.params.conversationId as string
 const conversationsApi = useConversations(tenantId)
 
@@ -43,10 +48,10 @@ function statusBadgeClass(s: ConversationStatus): string {
 <template>
   <div>
     <NuxtLink
-      :to="`/superadmin/companies/${tenantId}/${cameFromBoard ? 'board' : 'conversations'}`"
+      :to="backLink.to"
       class="text-sm text-slate-500 hover:text-slate-700"
     >
-      {{ cameFromBoard ? $t('conversations.detail.backToBoard') : $t('conversations.detail.back') }}
+      {{ $t(backLink.label) }}
     </NuxtLink>
 
     <p
