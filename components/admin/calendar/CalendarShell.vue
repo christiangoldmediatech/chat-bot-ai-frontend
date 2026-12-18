@@ -356,23 +356,23 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-glass p-4 sm:p-6 space-y-4">
+  <section class="rounded-3xl bg-home-mesh-app ring-1 ring-white/60 shadow-glass-lg p-4 sm:p-6 space-y-4 sm:space-y-5">
     <header v-if="isMobile" class="space-y-3">
       <div class="flex items-center gap-1">
         <button
           type="button"
-          class="flex size-11 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          class="flex size-11 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors active:bg-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           :aria-label="$t('admin.calendarView.previous')"
           @click="goPrev"
         >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
         </button>
-        <label class="relative flex min-w-0 flex-1 flex-col items-center rounded-xl px-2 py-1 leading-tight transition-colors active:bg-slate-100 focus-within:ring-2 focus-within:ring-primary-500">
+        <label class="relative flex min-w-0 flex-1 flex-col items-center rounded-xl px-2 py-1 leading-tight transition-colors active:bg-white/70 focus-within:ring-2 focus-within:ring-primary-500">
           <span class="flex max-w-full items-center gap-1.5">
             <span class="truncate text-base font-semibold text-slate-900 first-letter:uppercase">{{ mobileDayLabel }}</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3.5 shrink-0 text-slate-400" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
           </span>
-          <span class="max-w-full truncate text-[11px] font-medium text-slate-500">{{ timezoneLabel }}</span>
+          <span class="max-w-full truncate text-[11px] font-medium text-slate-600">{{ timezoneLabel }}</span>
           <input
             type="date"
             :value="anchorDay"
@@ -383,7 +383,7 @@ onBeforeUnmount(() => {
         </label>
         <button
           type="button"
-          class="flex size-11 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          class="flex size-11 shrink-0 items-center justify-center rounded-xl text-slate-600 transition-colors active:bg-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           :aria-label="$t('admin.calendarView.next')"
           @click="goNext"
         >
@@ -396,12 +396,12 @@ onBeforeUnmount(() => {
           v-for="day in weekStripDays"
           :key="day.dayKey"
           type="button"
-          class="flex flex-col items-center gap-1 rounded-xl py-1.5 transition-colors active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          class="flex flex-col items-center gap-1 rounded-xl py-1.5 transition-colors active:bg-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           :aria-pressed="day.isSelected"
           :aria-label="day.fullLabel"
           @click="anchorDay = day.dayKey"
         >
-          <span class="text-[10px] font-medium uppercase tracking-wider" :class="day.isSelected ? 'text-slate-900' : 'text-slate-500'">{{ day.weekday }}</span>
+          <span class="text-[10px] font-medium uppercase tracking-wider" :class="day.isSelected ? 'text-slate-900' : 'text-slate-600'">{{ day.weekday }}</span>
           <span
             class="flex size-9 items-center justify-center rounded-full text-sm font-semibold transition-colors"
             :class="day.isSelected
@@ -419,7 +419,7 @@ onBeforeUnmount(() => {
       <div class="flex items-center gap-2">
         <button
           type="button"
-          class="h-11 shrink-0 rounded-xl border border-slate-200 px-3.5 text-sm font-medium text-slate-700 transition-colors active:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          class="h-11 shrink-0 rounded-xl border border-white/80 bg-white/60 px-3.5 text-sm font-medium text-slate-700 shadow-sm transition-colors active:bg-white/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
           @click="goToday"
         >
           {{ $t('admin.calendarView.today') }}
@@ -427,7 +427,7 @@ onBeforeUnmount(() => {
         <select
           v-model="serviceFilter"
           :aria-label="$t('admin.calendarView.filters.allServices')"
-          class="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white/80 px-3 text-base text-slate-700 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
+          class="h-11 min-w-0 flex-1 rounded-xl border border-white/80 bg-white/60 px-3 text-base text-slate-700 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
         >
           <option :value="null">{{ $t('admin.calendarView.filters.allServices') }}</option>
           <option v-for="s in serviceOptions" :key="s.id" :value="s.name">{{ s.name }}</option>
@@ -442,7 +442,7 @@ onBeforeUnmount(() => {
       <div class="grid grid-cols-2 gap-2">
         <button
           type="button"
-          class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary-600 px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors active:bg-primary-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
+          class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2 text-sm font-medium text-white shadow-glass transition-colors active:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
           @click="appointmentModalOpen = true"
         >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
@@ -453,7 +453,7 @@ onBeforeUnmount(() => {
         </button>
         <button
           type="button"
-          class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-3 py-2 text-sm font-medium text-white shadow-sm transition-colors active:bg-amber-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+          class="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-amber-400/20 px-3 py-2 text-sm font-medium text-amber-900 ring-1 ring-amber-500/40 shadow-sm transition-colors active:bg-amber-400/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
           @click="openCreateBlock"
         >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
@@ -465,52 +465,78 @@ onBeforeUnmount(() => {
       </div>
     </header>
 
-    <header v-else class="flex flex-wrap items-center gap-3">
-      <div class="inline-flex rounded-xl bg-slate-100 p-1">
+    <header v-else class="flex flex-wrap items-center gap-x-4 gap-y-3">
+      <div class="inline-flex rounded-2xl bg-white/50 p-1 ring-1 ring-white/80 shadow-sm backdrop-blur-xl" role="group">
         <button
           type="button"
-          class="rounded-lg px-3 py-1.5 text-sm font-medium transition"
-          :class="view === 'week' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'"
+          class="rounded-xl px-3.5 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          :class="view === 'week' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'"
+          :aria-pressed="view === 'week'"
           @click="setView('week')"
         >{{ $t('admin.calendarView.viewWeek') }}</button>
         <button
           type="button"
-          class="rounded-lg px-3 py-1.5 text-sm font-medium transition"
-          :class="view === 'day' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'"
+          class="rounded-xl px-3.5 py-1.5 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          :class="view === 'day' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:bg-white/70 hover:text-slate-900'"
+          :aria-pressed="view === 'day'"
           @click="setView('day')"
         >{{ $t('admin.calendarView.viewDay') }}</button>
       </div>
 
-      <div class="flex items-center gap-1">
-        <button type="button" class="rounded-lg p-2 text-slate-600 hover:bg-slate-100" @click="goPrev">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><polyline points="15 18 9 12 15 6" /></svg>
+      <div class="inline-flex items-center rounded-2xl bg-white/50 p-1 ring-1 ring-white/80 shadow-sm backdrop-blur-xl">
+        <button
+          type="button"
+          class="flex size-8 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-white/80 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          :aria-label="$t('admin.calendarView.previous')"
+          @click="goPrev"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
         </button>
-        <button type="button" class="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100" @click="goToday">
+        <button
+          type="button"
+          class="rounded-xl px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-white/80 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          @click="goToday"
+        >
           {{ $t('admin.calendarView.today') }}
         </button>
-        <button type="button" class="rounded-lg p-2 text-slate-600 hover:bg-slate-100" @click="goNext">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4"><polyline points="9 18 15 12 9 6" /></svg>
+        <button
+          type="button"
+          class="flex size-8 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-white/80 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          :aria-label="$t('admin.calendarView.next')"
+          @click="goNext"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
         </button>
       </div>
 
       <div class="flex flex-col leading-tight">
-        <span class="text-base font-semibold text-slate-900 capitalize">{{ rangeLabel }}</span>
-        <span class="text-[11px] font-medium text-slate-500" :title="activeTimezone">{{ timezoneLabel }}</span>
+        <span class="text-xl font-semibold tracking-tight text-slate-900 capitalize">{{ rangeLabel }}</span>
+        <span class="mt-0.5 text-[11px] font-medium text-slate-600" :title="activeTimezone">{{ timezoneLabel }}</span>
       </div>
 
-      <div class="ml-auto flex items-center gap-3 flex-wrap">
-        <label class="inline-flex items-center gap-2 text-sm text-slate-600">
+      <div class="ml-auto flex items-center gap-2 flex-wrap">
+        <label class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-white/50 px-3 text-sm font-medium text-slate-700 ring-1 ring-white/80 shadow-sm backdrop-blur-xl transition-colors hover:bg-white/70">
           <input v-model="hideCancelled" type="checkbox" class="size-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500">
           <span>{{ $t('admin.calendarView.filters.hideCancelled') }}</span>
         </label>
-        <select v-model="serviceFilter" class="rounded-lg border border-slate-200 bg-white/80 px-2 py-1.5 text-sm text-slate-700 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500">
+        <select
+          v-model="serviceFilter"
+          :aria-label="$t('admin.calendarView.filters.allServices')"
+          class="h-10 rounded-xl border border-white/80 bg-white/60 px-3 text-sm font-medium text-slate-700 shadow-sm backdrop-blur-xl transition-colors hover:bg-white/80 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+        >
           <option :value="null">{{ $t('admin.calendarView.filters.allServices') }}</option>
           <option v-for="s in serviceOptions" :key="s.id" :value="s.name">{{ s.name }}</option>
         </select>
-        <input type="date" :value="anchorDay" class="rounded-lg border border-slate-200 bg-white/80 px-2 py-1.5 text-sm text-slate-700 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500" @change="(e) => { const v = (e.target as HTMLInputElement).value; if (v) anchorDay = v }">
+        <input
+          type="date"
+          :value="anchorDay"
+          :aria-label="$t('admin.calendarView.mobile.pickDate')"
+          class="h-10 rounded-xl border border-white/80 bg-white/60 px-3 text-sm font-medium text-slate-700 shadow-sm backdrop-blur-xl transition-colors hover:bg-white/80 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+          @change="onPickDate"
+        >
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-primary-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-primary-700 shadow-sm transition"
+          class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-slate-900 px-4 text-sm font-medium text-white shadow-glass transition-colors hover:bg-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2"
           @click="appointmentModalOpen = true"
         >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
@@ -521,7 +547,7 @@ onBeforeUnmount(() => {
         </button>
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-700 shadow-sm transition"
+          class="inline-flex h-10 items-center gap-1.5 rounded-xl bg-amber-400/20 px-4 text-sm font-medium text-amber-900 ring-1 ring-amber-500/40 shadow-sm backdrop-blur-xl transition-colors hover:bg-amber-400/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
           @click="openCreateBlock"
         >
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
@@ -535,7 +561,7 @@ onBeforeUnmount(() => {
 
     <p v-if="error" class="rounded-xl border border-danger-200 bg-danger-50/80 p-3 text-sm text-danger-700">{{ error }}</p>
 
-    <div v-if="loading && !data" class="rounded-2xl bg-white/60 ring-1 ring-slate-200/60 p-8 text-center">
+    <div v-if="loading && !data" class="rounded-3xl bg-white/55 ring-1 ring-white/80 backdrop-blur-2xl p-8 text-center">
       <SpinnerInline />
     </div>
 
@@ -562,7 +588,7 @@ onBeforeUnmount(() => {
       @click-block="onBlockClick"
     />
 
-    <div v-if="data && !isMobile && data.appointments.length === 0 && data.blocks.length === 0" class="rounded-xl border border-dashed border-slate-300 bg-white/50 p-6 text-center text-sm text-slate-500">
+    <div v-if="data && !isMobile && data.appointments.length === 0 && data.blocks.length === 0" class="rounded-2xl border border-dashed border-slate-400/50 bg-white/40 backdrop-blur-xl p-6 text-center text-sm text-slate-600">
       {{ $t('admin.calendarView.empty') }}
     </div>
 

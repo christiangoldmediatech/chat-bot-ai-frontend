@@ -1963,6 +1963,7 @@
       "today": "Today",
       "closed": "Closed",
       "newBlock": "New block",
+      "appointmentsCount": "{count} appointment | {count} appointments",
       "newAppointment": "New appointment",
       "manualBadge": "Created manually",
       "markOutcome": {

@@ -146,21 +146,21 @@ function displayService(appt: CalendarAppointment): string {
       v-for="block in dayBlocks.fullDay"
       :key="`full-${block.id}`"
       type="button"
-      class="flex w-full items-start gap-3 rounded-2xl border-2 border-dashed border-primary-400/60 bg-primary-100/40 p-4 text-left transition-colors active:bg-primary-100/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+      class="flex w-full items-start gap-3 rounded-2xl border border-dashed border-amber-500/70 bg-amber-100/60 bg-[repeating-linear-gradient(135deg,transparent_0_9px,rgba(217,119,6,0.16)_9px_11px)] p-4 text-left transition-colors active:bg-amber-100/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
       @click="emit('clickBlock', block)"
     >
-      <span class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-white/85 text-primary-700 ring-1 ring-primary-200" aria-hidden="true">
+      <span class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-white/85 text-amber-700 ring-1 ring-amber-300/80" aria-hidden="true">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4">
           <circle cx="12" cy="12" r="9" />
           <line x1="5.6" y1="5.6" x2="18.4" y2="18.4" />
         </svg>
       </span>
       <span class="min-w-0 flex-1">
-        <span class="block text-[11px] font-semibold uppercase tracking-wider text-primary-700">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-amber-700">
           {{ $t('admin.calendarView.mobile.blocked') }} · {{ $t('admin.calendarView.mobile.allDay') }}
         </span>
-        <span class="mt-0.5 block text-sm font-semibold text-primary-900 break-words">{{ block.reason }}</span>
-        <span v-if="block.publicMessage" class="mt-1 block text-xs leading-relaxed text-primary-800/80 break-words">{{ block.publicMessage }}</span>
+        <span class="mt-0.5 block text-sm font-semibold text-amber-950 break-words">{{ block.reason }}</span>
+        <span v-if="block.publicMessage" class="mt-1 block text-xs leading-relaxed text-amber-900/80 break-words">{{ block.publicMessage }}</span>
       </span>
     </button>
 
@@ -206,20 +206,20 @@ function displayService(appt: CalendarAppointment): string {
         <button
           v-else
           type="button"
-          class="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-primary-400/60 bg-primary-100/40 p-3 text-left transition-colors active:bg-primary-100/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
+          class="flex w-full items-center gap-3 rounded-2xl border border-dashed border-amber-500/70 bg-amber-100/60 bg-[repeating-linear-gradient(135deg,transparent_0_9px,rgba(217,119,6,0.16)_9px_11px)] p-3 text-left transition-colors active:bg-amber-100/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
           @click="emit('clickBlock', entry.block)"
         >
-          <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/85 text-primary-700 ring-1 ring-primary-200" aria-hidden="true">
+          <span class="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/85 text-amber-700 ring-1 ring-amber-300/80" aria-hidden="true">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4">
               <circle cx="12" cy="12" r="9" />
               <line x1="5.6" y1="5.6" x2="18.4" y2="18.4" />
             </svg>
           </span>
           <span class="min-w-0 flex-1">
-            <span class="block text-xs font-semibold tabular-nums text-primary-700">
+            <span class="block text-xs font-semibold tabular-nums text-amber-700">
               {{ $t('admin.calendarView.mobile.blocked') }} · {{ timeRange(entry) }}
             </span>
-            <span class="mt-0.5 block text-sm font-semibold text-primary-900 break-words">{{ entry.block.reason }}</span>
+            <span class="mt-0.5 block text-sm font-semibold text-amber-950 break-words">{{ entry.block.reason }}</span>
           </span>
         </button>
       </li>
