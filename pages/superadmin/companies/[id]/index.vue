@@ -121,6 +121,13 @@ const quickNav = computed(() => {
       tone: 'indigo',
     },
     {
+      key: 'dashboard',
+      to: `${base}/dashboard`,
+      label: t('superadmin.companyDetail.sections.navDashboard'),
+      hint: t('superadmin.companyDetail.quickNav.dashboardHint'),
+      tone: 'sky',
+    },
+    {
       key: 'conversations',
       to: `${base}/conversations`,
       label: t('superadmin.companyDetail.sections.navConversations'),
@@ -339,6 +346,12 @@ await load()
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
                 <circle cx="9" cy="7" r="4" />
                 <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+              <svg v-else-if="item.key === 'dashboard'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="9" rx="1" />
+                <rect x="14" y="3" width="7" height="5" rx="1" />
+                <rect x="14" y="12" width="7" height="9" rx="1" />
+                <rect x="3" y="16" width="7" height="5" rx="1" />
               </svg>
               <svg v-else-if="item.key === 'conversations'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
