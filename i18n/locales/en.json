@@ -3588,6 +3588,7 @@
         "navCases": "Cases",
         "navLeads": "Leads",
         "navCustomers": "Customers",
+        "navDashboard": "Dashboard",
         "navConversations": "Conversations",
         "navMeetings": "Meetings",
         "navBoard": "Board",
@@ -3604,6 +3605,7 @@
         "title": "Sections",
         "subtitle": "Jump to a specific area of this tenant.",
         "customersHint": "Browse contacts across all bots",
+        "dashboardHint": "The dashboard this tenant sees",
         "conversationsHint": "Read-only chats from every bot",
         "casesHint": "Escalations and human-handover",
         "leadsHint": "Commercial-intent contacts and CRM sync",
@@ -3683,6 +3685,12 @@
       "back": "← Back to company",
       "title": "Follow-ups",
       "subtitle": "Automatic follow-ups this company's bots run on each chat.",
+      "botLabel": "Bot"
+    },
+    "companyDashboard": {
+      "back": "← Back to company",
+      "title": "Dashboard",
+      "subtitle": "The same dashboard this company sees in its admin panel.",
       "botLabel": "Bot"
     },
     "companyBoard": {

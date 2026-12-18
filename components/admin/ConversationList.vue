@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { Conversation, ConversationStatus } from '~/types/conversation'
 
-defineProps<{
+withDefaults(defineProps<{
   conversations: Conversation[]
   emptyLabel?: string
-}>()
+  conversationBase?: string
+}>(), { emptyLabel: undefined, conversationBase: '/admin/conversations' })
 
 const statusStyles: Record<ConversationStatus, { chip: string, dot: string }> = {
   BOT: {
@@ -42,7 +43,7 @@ const statusStyles: Record<ConversationStatus, { chip: string, dot: string }> = 
       class="group transition hover:bg-slate-50"
     >
       <NuxtLink
-        :to="`/admin/conversations/${c.id}`"
+        :to="`${conversationBase}/${c.id}`"
         class="flex items-center gap-3 px-4 py-3"
       >
         <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-500 to-indigo-600 text-white text-sm font-semibold ring-1 ring-white/60 shadow-sm">

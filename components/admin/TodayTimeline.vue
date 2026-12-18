@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import type { TodayTimelineResponse } from '~/types/dashboard'
 
-defineProps<{
+withDefaults(defineProps<{
   data: TodayTimelineResponse | null
   loading?: boolean
-}>()
+  conversationBase?: string
+}>(), { conversationBase: '/admin/conversations' })
 
 const { time, percent } = useDateFormat()
 
@@ -48,7 +49,7 @@ function statusPill(s: 'BOT' | 'HUMAN' | 'CLOSED'): string {
         </span>
         <div class="flex-1 min-w-0">
           <NuxtLink
-            :to="`/admin/conversations/${e.conversationId}`"
+            :to="`${conversationBase}/${e.conversationId}`"
             class="font-medium text-slate-900 hover:underline"
           >
             {{ e.customerName || $t('admin.dashboard.today.noName') }}
