@@ -25,11 +25,19 @@ export interface MediaAsset {
   // True when a Meta media_id is cached and <25 days old. Useful to surface
   // "ready to send instantly" vs. "first send will re-upload" in the UI.
   hasMetaCache: boolean
-  // For LOCATION assets: { latitude, longitude, name?, address? }.
+  // For LOCATION assets: { latitude, longitude, name?, address?,
+  // referenceImage?, referenceVideo? } where each reference is a LocationReference.
   // For media assets: usually empty.
   metadata: Record<string, unknown>
   createdAt: string
   updatedAt: string
+}
+
+export type LocationReferenceKind = 'image' | 'video'
+
+export interface LocationReference {
+  assetId: string
+  filename: string
 }
 
 export interface CreateMediaAssetInput {

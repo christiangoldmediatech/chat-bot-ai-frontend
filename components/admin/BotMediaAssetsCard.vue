@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import type { ApiError } from '~/types/api'
-import type { MediaAsset, MediaType } from '~/types/media-asset'
+import type {
+  LocationReference,
+  LocationReferenceKind,
+  MediaAsset,
+  MediaType,
+} from '~/types/media-asset'
 
 const props = defineProps<{
   botId: string
@@ -36,6 +41,37 @@ const locLongitude = ref<number | null>(null)
 const locName = ref('')
 const locAddress = ref('')
 const editingLocation = ref<MediaAsset | null>(null)
+
+const REFERENCE_KINDS: LocationReferenceKind[] = ['image', 'video']
+const REFERENCE_RULES: Record<
+  LocationReferenceKind,
+  { field: string; accept: string; mimeTypes: string[]; maxBytes: number }
+> = {
+  image: {
+    field: 'referenceImage',
+    accept: 'image/jpeg,image/png',
+    mimeTypes: ['image/jpeg', 'image/png'],
+    maxBytes: 5 * 1024 * 1024,
+  },
+  video: {
+    field: 'referenceVideo',
+    accept: 'video/mp4',
+    mimeTypes: ['video/mp4'],
+    maxBytes: 16 * 1024 * 1024,
+  },
+}
+const referenceFiles = reactive<Record<LocationReferenceKind, File | null>>({
+  image: null,
+  video: null,
+})
+const referenceRemovals = reactive<Record<LocationReferenceKind, boolean>>({
+  image: false,
+  video: false,
+})
+const referenceInputs = reactive<Record<LocationReferenceKind, HTMLInputElement | null>>({
+  image: null,
+  video: null,
+})
 
 const isSuperadmin = computed(() => Boolean(props.tenantId))
 
@@ -87,6 +123,92 @@ function resetLocationForm(): void {
   locAddress.value = ''
   locationError.value = null
   editingLocation.value = null
+  for (const kind of REFERENCE_KINDS) {
+    clearReferenceFile(kind)
+    referenceRemovals[kind] = false
+  }
+}
+
+function locationReference(
+  asset: MediaAsset | null,
+  kind: LocationReferenceKind,
+): LocationReference | null {
+  const raw = (asset?.metadata ?? {})[REFERENCE_RULES[kind].field]
+  if (!raw || typeof raw !== 'object') return null
+  const { assetId, filename } = raw as { assetId?: unknown; filename?: unknown }
+  if (typeof assetId !== 'string' || !assetId) return null
+  return { assetId, filename: typeof filename === 'string' ? filename : '' }
+}
+
+function setReferenceInput(kind: LocationReferenceKind, el: unknown): void {
+  referenceInputs[kind] = el instanceof HTMLInputElement ? el : null
+}
+
+function clearReferenceFile(kind: LocationReferenceKind): void {
+  referenceFiles[kind] = null
+  const input = referenceInputs[kind]
+  if (input) input.value = ''
+}
+
+function onReferencePick(kind: LocationReferenceKind, ev: Event): void {
+  const picked = (ev.target as HTMLInputElement).files?.[0] ?? null
+  locationError.value = null
+  if (!picked) {
+    clearReferenceFile(kind)
+    return
+  }
+  const rules = REFERENCE_RULES[kind]
+  if (!rules.mimeTypes.includes(picked.type)) {
+    clearReferenceFile(kind)
+    locationError.value = t(
+      kind === 'image'
+        ? 'admin.media.form.referenceImageInvalid'
+        : 'admin.media.form.referenceVideoInvalid',
+    )
+    return
+  }
+  if (picked.size > rules.maxBytes) {
+    clearReferenceFile(kind)
+    locationError.value = t(
+      kind === 'image'
+        ? 'admin.media.form.referenceImageTooLarge'
+        : 'admin.media.form.referenceVideoTooLarge',
+    )
+    return
+  }
+  referenceFiles[kind] = picked
+  referenceRemovals[kind] = false
+}
+
+async function openReference(reference: LocationReference): Promise<void> {
+  try {
+    const { url } = await assets.getDownloadUrl(props.botId, reference.assetId)
+    if (url) window.open(url, '_blank', 'noopener')
+  } catch (err) {
+    locationError.value = (err as ApiError).message
+  }
+}
+
+function replaceItem(asset: MediaAsset): void {
+  items.value = items.value.map((a) => (a.id === asset.id ? asset : a))
+}
+
+async function syncLocationReferences(saved: MediaAsset): Promise<void> {
+  let current = saved
+  for (const kind of REFERENCE_KINDS) {
+    const picked = referenceFiles[kind]
+    if (picked) {
+      current = await assets.setLocationReference(props.botId, current.id, kind, picked)
+      clearReferenceFile(kind)
+    } else if (referenceRemovals[kind] && locationReference(current, kind)) {
+      current = await assets.removeLocationReference(props.botId, current.id, kind)
+      referenceRemovals[kind] = false
+    } else {
+      continue
+    }
+    editingLocation.value = current
+    replaceItem(current)
+  }
 }
 
 function closeLocationForm(): void {
@@ -155,18 +277,19 @@ async function onSaveLocation(): Promise<void> {
   const address = locAddress.value.trim()
   creatingLocation.value = true
   locationError.value = null
+  let saved: MediaAsset
   try {
     if (editing) {
-      const updated = await assets.updateLocation(props.botId, editing.id, {
+      saved = await assets.updateLocation(props.botId, editing.id, {
         description,
         latitude,
         longitude,
         name,
         address,
       })
-      items.value = items.value.map((a) => (a.id === updated.id ? updated : a))
+      replaceItem(saved)
     } else {
-      const created = await assets.createLocation(props.botId, {
+      saved = await assets.createLocation(props.botId, {
         key: locKey.value.trim(),
         description,
         latitude,
@@ -174,11 +297,21 @@ async function onSaveLocation(): Promise<void> {
         ...(name ? { name } : {}),
         ...(address ? { address } : {}),
       })
-      items.value = [created, ...items.value]
+      items.value = [saved, ...items.value]
     }
-    closeLocationForm()
+    editingLocation.value = saved
   } catch (err) {
     locationError.value = (err as ApiError).message
+    creatingLocation.value = false
+    return
+  }
+  try {
+    await syncLocationReferences(saved)
+    closeLocationForm()
+  } catch (err) {
+    locationError.value = t('admin.media.form.referenceUploadFailed', {
+      error: (err as ApiError).message,
+    })
   } finally {
     creatingLocation.value = false
   }
@@ -450,7 +583,70 @@ onMounted(() => {
           </div>
         </div>
 
-        <p v-if="locationError" class="rounded-md border border-danger-200 bg-danger-50 px-3 py-2 text-xs text-danger-700">
+        <fieldset class="rounded-xl bg-slate-50/80 ring-1 ring-slate-200/70 p-3">
+          <legend class="px-1 text-xs font-semibold text-slate-700">
+            {{ $t('admin.media.form.referenceTitle') }}
+          </legend>
+          <p class="text-xs text-slate-500">{{ $t('admin.media.form.referenceHelp') }}</p>
+          <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div v-for="kind in REFERENCE_KINDS" :key="kind">
+              <label :for="`media-loc-reference-${kind}`" class="block text-xs font-medium text-slate-600 mb-1">
+                {{ kind === 'image' ? $t('admin.media.form.referenceImageLabel') : $t('admin.media.form.referenceVideoLabel') }}
+              </label>
+              <input
+                :id="`media-loc-reference-${kind}`"
+                :ref="(el) => setReferenceInput(kind, el)"
+                type="file"
+                :accept="REFERENCE_RULES[kind].accept"
+                :aria-describedby="`media-loc-reference-${kind}-help`"
+                class="block w-full text-sm text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-slate-900 file:text-white hover:file:bg-slate-800 file:cursor-pointer"
+                @change="onReferencePick(kind, $event)"
+              >
+              <p :id="`media-loc-reference-${kind}-help`" class="mt-1 text-[11px] text-slate-500">
+                {{ kind === 'image' ? $t('admin.media.form.referenceImageHelp') : $t('admin.media.form.referenceVideoHelp') }}
+              </p>
+              <p v-if="referenceFiles[kind]" class="mt-1 text-xs text-slate-600 truncate">
+                {{ referenceFiles[kind]?.name }} · {{ formatBytes(referenceFiles[kind]?.size ?? 0) }}
+              </p>
+              <div
+                v-else-if="locationReference(editingLocation, kind)"
+                class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs"
+              >
+                <template v-if="referenceRemovals[kind]">
+                  <span class="text-danger-700">{{ $t('admin.media.form.referenceWillRemove') }}</span>
+                  <button
+                    type="button"
+                    class="font-medium text-primary-600 hover:text-primary-700"
+                    @click="referenceRemovals[kind] = false"
+                  >
+                    {{ $t('admin.media.form.referenceUndoRemove') }}
+                  </button>
+                </template>
+                <template v-else>
+                  <span class="min-w-0 truncate text-slate-600">
+                    {{ $t('admin.media.form.referenceCurrent', { name: locationReference(editingLocation, kind)?.filename || '—' }) }}
+                  </span>
+                  <button
+                    type="button"
+                    class="font-medium text-primary-600 hover:text-primary-700"
+                    @click="openReference(locationReference(editingLocation, kind)!)"
+                  >
+                    {{ $t('common.view') }}
+                  </button>
+                  <button
+                    type="button"
+                    class="font-medium text-danger-600 hover:text-danger-700"
+                    @click="referenceRemovals[kind] = true"
+                  >
+                    {{ $t('admin.media.form.referenceRemove') }}
+                  </button>
+                </template>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <p v-if="locationError" role="alert" class="rounded-md border border-danger-200 bg-danger-50 px-3 py-2 text-xs text-danger-700">
           {{ locationError }}
         </p>
       </div>
@@ -534,6 +730,8 @@ onMounted(() => {
           <p class="mt-1 text-[11px] text-slate-400">
             <template v-if="a.mediaType === 'LOCATION'">
               {{ locationCoords(a) ?? '—' }}
+              <span v-if="locationReference(a, 'image')"> · {{ $t('admin.media.list.hasReferenceImage') }}</span>
+              <span v-if="locationReference(a, 'video')"> · {{ $t('admin.media.list.hasReferenceVideo') }}</span>
             </template>
             <template v-else>
               {{ a.mimeType }} · {{ formatBytes(a.sizeBytes) }}
