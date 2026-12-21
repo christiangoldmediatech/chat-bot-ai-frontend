@@ -1,6 +1,7 @@
 import type {
   CreateLocationMediaAssetInput,
   CreateMediaAssetInput,
+  LocationReferenceKind,
   MediaAsset,
   UpdateLocationMediaAssetInput,
 } from '~/types/media-asset'
@@ -57,6 +58,25 @@ export function useMediaAssets(tenantId?: string) {
       input: UpdateLocationMediaAssetInput,
     ): Promise<MediaAsset> => {
       return api.patch<MediaAsset>(`${base(botId)}/${id}/location`, input)
+    },
+
+    setLocationReference: (
+      botId: string,
+      id: string,
+      kind: LocationReferenceKind,
+      file: File,
+    ): Promise<MediaAsset> => {
+      const fd = new FormData()
+      fd.append('file', file)
+      return api.put<MediaAsset>(`${base(botId)}/${id}/location/reference/${kind}`, fd)
+    },
+
+    removeLocationReference: (
+      botId: string,
+      id: string,
+      kind: LocationReferenceKind,
+    ): Promise<MediaAsset> => {
+      return api.delete<MediaAsset>(`${base(botId)}/${id}/location/reference/${kind}`)
     },
 
     remove: (botId: string, id: string): Promise<void> => {
