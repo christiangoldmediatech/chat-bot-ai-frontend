@@ -34,5 +34,12 @@ export function useServices(tenantId?: string) {
     },
     deleteImage: (botId: string, id: string): Promise<Service> =>
       api.delete<Service>(`${base(botId)}/${id}/image`),
+    uploadPromoImage: (botId: string, id: string, file: File): Promise<Service> => {
+      const fd = new FormData()
+      fd.append('file', file)
+      return api.post<Service>(`${base(botId)}/${id}/promo-image`, fd)
+    },
+    deletePromoImage: (botId: string, id: string): Promise<Service> =>
+      api.delete<Service>(`${base(botId)}/${id}/promo-image`),
   }
 }

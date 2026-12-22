@@ -106,57 +106,64 @@ async function onSubmit(input: CreateServiceInput): Promise<void> {
 
     <template v-else>
       <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 class="text-sm font-semibold text-slate-700 uppercase tracking-wider">
-          {{ $t('admin.services.imageSection') }}
-        </h2>
-        <p class="text-xs text-slate-500 mt-1">{{ $t('admin.services.imageHint') }}</p>
-        <div class="mt-3 flex items-center gap-3">
-          <div class="size-24 rounded-xl bg-slate-100 flex items-center justify-center overflow-hidden border border-slate-200">
-            <img
-              v-if="imagePreview"
-              :src="imagePreview"
-              alt=""
-              class="size-full object-cover"
-            >
-            <span v-else class="text-[10px] text-slate-400 uppercase tracking-wider text-center px-1">
-              {{ $t('admin.services.noImage') }}
-            </span>
-          </div>
-          <div class="flex flex-col gap-1">
-            <div class="flex items-center gap-2">
-              <button
-                type="button"
-                class="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
-                @click="onPickFile"
-              >
-                {{ imageFile ? $t('admin.services.replaceImage') : $t('admin.services.chooseImage') }}
-              </button>
-              <button
-                v-if="imageFile"
-                type="button"
-                class="text-xs text-slate-500 hover:text-slate-700"
-                @click="clearImage"
-              >
-                {{ $t('common.cancel') }}
-              </button>
+        <ServiceForm :saving="saving" @submit="onSubmit">
+          <template #service-media>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+              <h2 class="text-sm font-semibold text-slate-700 uppercase tracking-wider">
+                {{ $t('admin.services.imageSection') }}
+              </h2>
+              <p class="text-xs text-slate-500 mt-1">{{ $t('admin.services.imageHint') }}</p>
+              <div class="mt-3 flex items-center gap-3">
+                <div class="size-24 rounded-xl bg-slate-100 flex items-center justify-center overflow-hidden border border-slate-200">
+                  <img
+                    v-if="imagePreview"
+                    :src="imagePreview"
+                    alt=""
+                    class="size-full object-cover"
+                  >
+                  <span v-else class="text-[10px] text-slate-400 uppercase tracking-wider text-center px-1">
+                    {{ $t('admin.services.noImage') }}
+                  </span>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <div class="flex items-center gap-2">
+                    <button
+                      type="button"
+                      class="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
+                      @click="onPickFile"
+                    >
+                      {{ imageFile ? $t('admin.services.replaceImage') : $t('admin.services.chooseImage') }}
+                    </button>
+                    <button
+                      v-if="imageFile"
+                      type="button"
+                      class="text-xs text-slate-500 hover:text-slate-700"
+                      @click="clearImage"
+                    >
+                      {{ $t('common.cancel') }}
+                    </button>
+                  </div>
+                  <input
+                    ref="fileInput"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="hidden"
+                    @change="onFileChange"
+                  >
+                  <span class="text-[10px] text-slate-400">{{ $t('admin.services.imageSupportedHint') }}</span>
+                  <span v-if="imageFile" class="text-[10px] text-emerald-700">
+                    {{ $t('admin.services.pendingUpload') }}
+                  </span>
+                </div>
+              </div>
             </div>
-            <input
-              ref="fileInput"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              class="hidden"
-              @change="onFileChange"
-            >
-            <span class="text-[10px] text-slate-400">{{ $t('admin.services.imageSupportedHint') }}</span>
-            <span v-if="imageFile" class="text-[10px] text-emerald-700">
-              {{ $t('admin.services.pendingUpload') }}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
-        <ServiceForm :saving="saving" @submit="onSubmit" />
+          </template>
+          <template #promotion-media>
+            <p class="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-3 text-xs text-slate-500">
+              {{ $t('admin.services.promotion.imageAfterSave') }}
+            </p>
+          </template>
+        </ServiceForm>
       </div>
     </template>
   </div>
