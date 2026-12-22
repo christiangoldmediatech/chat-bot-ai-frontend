@@ -184,6 +184,8 @@ watch(botId, () => {
           {{ svc.shortDescription || svc.description }}
         </p>
 
+        <ServicePromotionBadge :service="svc" />
+
         <div class="flex items-center justify-between mt-auto pt-2 border-t border-slate-100">
           <div>
             <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">

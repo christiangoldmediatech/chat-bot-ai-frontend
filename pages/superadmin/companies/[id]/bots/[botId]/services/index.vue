@@ -139,6 +139,7 @@ await load()
           >{{ svc.isActive ? $t('common.active') : $t('common.inactive') }}</span>
         </div>
         <p class="text-sm text-slate-600 line-clamp-3 min-h-[3rem]">{{ svc.shortDescription || svc.description }}</p>
+        <ServicePromotionBadge :service="svc" />
         <div class="flex items-center justify-between mt-auto pt-2 border-t border-slate-100">
           <div>
             <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">{{ $t('admin.services.priceLabel') }}</p>
