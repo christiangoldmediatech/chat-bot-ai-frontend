@@ -1,6 +1,13 @@
 // Mirrors the backend Prisma enum ServicePriceType.
 export type ServicePriceType = 'FIXED' | 'FROM' | 'QUOTE'
 
+export type ServicePromotionStatus =
+  | 'NONE'
+  | 'DISABLED'
+  | 'SCHEDULED'
+  | 'ACTIVE'
+  | 'EXPIRED'
+
 export interface Service {
   id: string
   botId: string
@@ -17,6 +24,14 @@ export interface Service {
   sortOrder: number
   durationMinutes: number
   priceFormatted: string
+  promoEnabled: boolean
+  promoPriceCents: number | null
+  promoStartDate: string | null
+  promoEndDate: string | null
+  promoDescription: string | null
+  promoMediaAssetId: string | null
+  promoPriceFormatted: string | null
+  promotionStatus: ServicePromotionStatus
   createdAt: string
   updatedAt: string
 }
@@ -33,6 +48,11 @@ export interface CreateServiceInput {
   isActive?: boolean
   sortOrder?: number
   durationMinutes?: number
+  promoEnabled?: boolean
+  promoPriceCents?: number | null
+  promoStartDate?: string | null
+  promoEndDate?: string | null
+  promoDescription?: string | null
 }
 
 export type UpdateServiceInput = Partial<CreateServiceInput>

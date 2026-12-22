@@ -164,65 +164,6 @@ watch([() => activeBot.botId, serviceId], ([id, sid]) => {
         {{ error }}
       </p>
 
-      <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 class="text-sm font-semibold text-slate-700 uppercase tracking-wider">
-          {{ $t('admin.services.imageSection') }}
-        </h2>
-        <p class="text-xs text-slate-500 mt-1">{{ $t('admin.services.imageHint') }}</p>
-        <div class="mt-3 flex items-center gap-3">
-          <div class="size-24 rounded-xl bg-slate-100 flex items-center justify-center overflow-hidden border border-slate-200">
-            <img
-              v-if="imageUrl"
-              :src="imageUrl"
-              :alt="service.name"
-              class="size-full object-cover"
-            >
-            <span
-              v-else-if="!service.mediaAssetId"
-              class="text-[10px] text-slate-400 uppercase tracking-wider text-center px-1"
-            >
-              {{ $t('admin.services.noImage') }}
-            </span>
-            <span
-              v-else
-              class="text-[10px] text-emerald-700 uppercase tracking-wider text-center px-1"
-            >
-              {{ $t('admin.services.imageSet') }}
-            </span>
-          </div>
-          <div class="flex flex-col gap-1">
-            <button
-              type="button"
-              class="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
-              :disabled="uploading"
-              @click="onPickImage"
-            >
-              {{ uploading ? $t('common.uploading') : (service.mediaAssetId ? $t('admin.services.replaceImage') : $t('admin.services.chooseImage')) }}
-            </button>
-            <input
-              ref="fileInput"
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              class="hidden"
-              @change="onFileChange"
-            >
-            <span class="text-[10px] text-slate-400">{{ $t('admin.services.imageSupportedHint') }}</span>
-            <span v-if="service.mediaAssetId" class="text-[10px] text-emerald-700">
-              {{ $t('admin.services.willBeSent') }}
-            </span>
-            <button
-              v-if="service.mediaAssetId"
-              type="button"
-              class="mt-1 self-start text-[11px] font-medium text-danger-600 hover:text-danger-800 disabled:opacity-50"
-              :disabled="deletingImage || uploading"
-              @click="confirmingImageDelete = true"
-            >
-              {{ $t('admin.services.deleteImage') }}
-            </button>
-          </div>
-        </div>
-      </div>
-
       <ConfirmDialog
         :open="confirmingImageDelete"
         :title="$t('admin.services.deleteImageTitle')"
@@ -234,7 +175,77 @@ watch([() => activeBot.botId, serviceId], ([id, sid]) => {
       />
 
       <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
-        <ServiceForm :initial="service" :saving="saving" @submit="onSubmit" />
+        <ServiceForm :initial="service" :saving="saving" @submit="onSubmit">
+          <template #service-media>
+            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+              <h2 class="text-sm font-semibold text-slate-700 uppercase tracking-wider">
+                {{ $t('admin.services.imageSection') }}
+              </h2>
+              <p class="text-xs text-slate-500 mt-1">{{ $t('admin.services.imageHint') }}</p>
+              <div class="mt-3 flex items-center gap-3">
+                <div class="size-24 rounded-xl bg-slate-100 flex items-center justify-center overflow-hidden border border-slate-200">
+                  <img
+                    v-if="imageUrl"
+                    :src="imageUrl"
+                    :alt="service.name"
+                    class="size-full object-cover"
+                  >
+                  <span
+                    v-else-if="!service.mediaAssetId"
+                    class="text-[10px] text-slate-400 uppercase tracking-wider text-center px-1"
+                  >
+                    {{ $t('admin.services.noImage') }}
+                  </span>
+                  <span
+                    v-else
+                    class="text-[10px] text-emerald-700 uppercase tracking-wider text-center px-1"
+                  >
+                    {{ $t('admin.services.imageSet') }}
+                  </span>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <button
+                    type="button"
+                    class="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+                    :disabled="uploading"
+                    @click="onPickImage"
+                  >
+                    {{ uploading ? $t('common.uploading') : (service.mediaAssetId ? $t('admin.services.replaceImage') : $t('admin.services.chooseImage')) }}
+                  </button>
+                  <input
+                    ref="fileInput"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="hidden"
+                    @change="onFileChange"
+                  >
+                  <span class="text-[10px] text-slate-400">{{ $t('admin.services.imageSupportedHint') }}</span>
+                  <span v-if="service.mediaAssetId" class="text-[10px] text-emerald-700">
+                    {{ $t('admin.services.willBeSent') }}
+                  </span>
+                  <button
+                    v-if="service.mediaAssetId"
+                    type="button"
+                    class="mt-1 self-start text-[11px] font-medium text-danger-600 hover:text-danger-800 disabled:opacity-50"
+                    :disabled="deletingImage || uploading"
+                    @click="confirmingImageDelete = true"
+                  >
+                    {{ $t('admin.services.deleteImage') }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </template>
+          <template #promotion-media="{ enabled }">
+            <ServicePromoImageCard
+              v-if="activeBot.botId"
+              :service="service"
+              :bot-id="activeBot.botId"
+              :disabled="!enabled"
+              @updated="service = $event"
+            />
+          </template>
+        </ServiceForm>
       </div>
 
       <ConfirmDialog
