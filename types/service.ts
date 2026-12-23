@@ -29,6 +29,7 @@ export interface Service {
   promoStartDate: string | null
   promoEndDate: string | null
   promoDescription: string | null
+  promoMessage: string | null
   promoMediaAssetId: string | null
   promoPriceFormatted: string | null
   promotionStatus: ServicePromotionStatus
@@ -53,6 +54,7 @@ export interface CreateServiceInput {
   promoStartDate?: string | null
   promoEndDate?: string | null
   promoDescription?: string | null
+  promoMessage?: string | null
 }
 
 export type UpdateServiceInput = Partial<CreateServiceInput>
