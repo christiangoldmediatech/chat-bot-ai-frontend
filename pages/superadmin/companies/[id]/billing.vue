@@ -78,6 +78,8 @@ await load()
             :tenant-id="data.id"
             :tenant-name="data.name"
             :plan-summary="`${data.planDetails.displayName} · ${data.planDetails.currency} ${data.planDetails.monthlyPrice}/mo`"
+            :monthly-price="data.planDetails.monthlyPrice"
+            :currency="data.planDetails.currency"
           />
         </div>
       </div>
