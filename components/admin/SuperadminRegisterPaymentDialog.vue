@@ -3,10 +3,10 @@ import type { ApiError } from '~/types/api'
 
 /**
  * Multipart payment registration dialog. The superadmin picks the months
- * covered (1–12), uploads the deposit image, optionally adds a paid-at
- * date and a free-text note, and submits. The amount is computed on the
- * server from `plan.monthlyPrice * monthsCovered` — the form does NOT
- * accept it.
+ * covered (1–12), enters the amount actually received, uploads the deposit
+ * image, optionally adds a paid-at date and a free-text note, and submits.
+ * The plan price is shown only as a reference; the server stores the amount
+ * as entered.
  *
  * Emits `confirm` with the form payload (the parent owns the API call so
  * it can refresh its own state on success). Emits `cancel` for both the
@@ -18,16 +18,19 @@ const props = defineProps<{
   tenantName: string
   // Hint for the modal subtitle — e.g. "BASIC · USD 99.99/mo".
   planSummary?: string
+  monthlyPrice?: number
+  currency?: string
   loading?: boolean
   error?: string | null
 }>()
 
 const emit = defineEmits<{
   cancel: []
-  confirm: [payload: { monthsCovered: number; file: File; paidAt?: string; note?: string }]
+  confirm: [payload: { monthsCovered: number; amount: number; file: File; paidAt?: string; note?: string }]
 }>()
 
 const monthsCovered = ref(1)
+const amountText = ref('')
 const file = ref<File | null>(null)
 const paidAt = ref('')
 const note = ref('')
@@ -37,8 +40,19 @@ const monthOptions = computed(() =>
   Array.from({ length: 12 }, (_, i) => i + 1),
 )
 
+const amount = computed<number | null>(() => parsePaymentAmount(amountText.value))
+
+const referenceAmount = computed<string | null>(() => {
+  if (typeof props.monthlyPrice !== 'number') return null
+  return (props.monthlyPrice * monthsCovered.value).toFixed(2)
+})
+
 const canSubmit = computed(() =>
-  !props.loading && Boolean(file.value) && monthsCovered.value >= 1 && monthsCovered.value <= 12,
+  !props.loading
+  && Boolean(file.value)
+  && amount.value !== null
+  && monthsCovered.value >= 1
+  && monthsCovered.value <= 12,
 )
 
 watch(
@@ -48,6 +62,7 @@ watch(
       // Reset everything on re-open so the previous payment's data isn't
       // accidentally re-submitted.
       monthsCovered.value = 1
+      amountText.value = ''
       file.value = null
       paidAt.value = ''
       note.value = ''
@@ -64,9 +79,10 @@ function onFileChange(event: Event): void {
 }
 
 function onSubmit(): void {
-  if (!canSubmit.value || !file.value) return
+  if (!canSubmit.value || !file.value || amount.value === null) return
   emit('confirm', {
     monthsCovered: monthsCovered.value,
+    amount: amount.value,
     file: file.value,
     paidAt: paidAt.value ? new Date(paidAt.value).toISOString() : undefined,
     note: note.value ? note.value.trim() : undefined,
@@ -152,6 +168,37 @@ const surfacedError = computed<string | null>(() => {
               </select>
               <p class="mt-1 text-[11px] text-slate-500">
                 {{ $t('superadmin.billing.fieldMonthsHint') }}
+              </p>
+            </div>
+
+            <div>
+              <label for="paymentAmount" class="block text-xs font-medium uppercase tracking-wider text-slate-400">
+                {{ $t('superadmin.billing.fieldAmount', { currency: currency ?? 'USD' }) }}
+              </label>
+              <input
+                id="paymentAmount"
+                v-model="amountText"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                required
+                :aria-invalid="amountText.trim().length > 0 && amount === null"
+                aria-describedby="paymentAmountHint"
+                class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition"
+                :placeholder="referenceAmount ?? '0.00'"
+                :disabled="loading"
+              >
+              <p
+                v-if="amountText.trim().length > 0 && amount === null"
+                class="mt-1 text-[11px] text-rose-300"
+                role="alert"
+              >
+                {{ $t('superadmin.billing.amountInvalid') }}
+              </p>
+              <p id="paymentAmountHint" class="mt-1 text-[11px] text-slate-500">
+                {{ referenceAmount
+                  ? $t('superadmin.billing.fieldAmountHintReference', { amount: referenceAmount, currency: currency ?? 'USD' })
+                  : $t('superadmin.billing.fieldAmountHint') }}
               </p>
             </div>
 

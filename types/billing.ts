@@ -16,6 +16,7 @@ export interface BillingPayment {
   billingCycleId: string
   plan: Plan
   amount: number
+  amountConfirmed: boolean
   currency: string
   monthsCovered: number
   depositImageUrl: string
@@ -48,6 +49,7 @@ export interface ExpiringTenant {
 
 export interface RegisterPaymentInput {
   monthsCovered: number
+  amount: number
   paidAt?: string
   note?: string
 }
