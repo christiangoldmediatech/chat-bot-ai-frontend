@@ -125,9 +125,7 @@ await load()
 
 <template>
   <div>
-    <NuxtLink :to="`/superadmin/companies/${tenantId}`" class="text-sm text-slate-400 hover:text-slate-200">
-      {{ $t('superadmin.companyCases.back') }}
-    </NuxtLink>
+    <SuperadminBackLink :to="`/superadmin/companies/${tenantId}`" :label="$t('superadmin.companyCases.back')" />
 
     <header class="mt-2 flex flex-wrap items-end justify-between gap-3">
       <div>

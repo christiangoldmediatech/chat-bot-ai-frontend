@@ -47,12 +47,7 @@ function statusBadgeClass(s: ConversationStatus): string {
 
 <template>
   <div>
-    <NuxtLink
-      :to="backLink.to"
-      class="text-sm text-slate-500 hover:text-slate-700"
-    >
-      {{ $t(backLink.label) }}
-    </NuxtLink>
+    <SuperadminBackLink :to="backLink.to" :label="$t(backLink.label)" />
 
     <p
       v-if="error"
