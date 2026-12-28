@@ -41,12 +41,9 @@ await loadBots()
     :subtitle="$t('superadmin.companyDashboard.subtitle')"
   >
     <template #eyebrow>
-      <NuxtLink
-        :to="`/superadmin/companies/${tenantId}`"
-        class="mb-1 inline-block text-sm text-slate-400 transition-colors hover:text-slate-200"
-      >
-        {{ $t('superadmin.companyDashboard.back') }}
-      </NuxtLink>
+      <div class="mb-2">
+        <SuperadminBackLink :to="`/superadmin/companies/${tenantId}`" :label="$t('superadmin.companyDashboard.back')" />
+      </div>
     </template>
 
     <template v-if="bots.length > 1" #controls>

@@ -34,9 +34,7 @@ await loadBots()
 
 <template>
   <div class="max-w-[1400px]">
-    <NuxtLink :to="`/superadmin/companies/${tenantId}`" class="text-sm text-slate-400 hover:text-slate-200">
-      {{ $t('superadmin.companyMeetings.back') }}
-    </NuxtLink>
+    <SuperadminBackLink :to="`/superadmin/companies/${tenantId}`" :label="$t('superadmin.companyMeetings.back')" />
 
     <header class="mt-2">
       <h1 class="text-2xl font-semibold text-slate-100">{{ $t('superadmin.companyMeetings.title') }}</h1>

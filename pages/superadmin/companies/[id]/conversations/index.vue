@@ -133,12 +133,7 @@ function formatDate(s: string): string {
 
 <template>
   <div>
-    <NuxtLink
-      :to="`/superadmin/companies/${tenantId}`"
-      class="text-sm text-slate-500 hover:text-slate-700"
-    >
-      {{ $t('superadmin.companyConversations.backToCompany') }}
-    </NuxtLink>
+    <SuperadminBackLink :to="`/superadmin/companies/${tenantId}`" :label="$t('superadmin.companyConversations.backToCompany')" />
 
     <div class="mt-2 flex items-end justify-between gap-3 flex-wrap">
       <div>

@@ -198,12 +198,7 @@ await load()
 
 <template>
   <div>
-    <NuxtLink :to="`/superadmin/companies/${tenantId}`" class="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-200">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4">
-        <polyline points="15 18 9 12 15 6" />
-      </svg>
-      {{ $t('superadmin.leads.backToCompany') }}
-    </NuxtLink>
+    <SuperadminBackLink :to="`/superadmin/companies/${tenantId}`" :label="$t('superadmin.leads.backToCompany')" />
 
     <header class="mt-3 flex flex-wrap items-start justify-between gap-3">
       <div>

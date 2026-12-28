@@ -55,7 +55,7 @@ await loadBots()
             </svg>
           </div>
           <div class="min-w-0">
-            <h1 class="text-2xl font-semibold tracking-tight text-slate-900">{{ $t('superadmin.companyBoard.title') }}</h1>
+            <h1 class="text-2xl font-semibold tracking-tight text-ink">{{ $t('superadmin.companyBoard.title') }}</h1>
             <p class="mt-1 text-sm text-slate-600">{{ $t('superadmin.companyBoard.subtitle') }}</p>
           </div>
         </header>

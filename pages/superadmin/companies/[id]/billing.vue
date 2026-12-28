@@ -32,9 +32,7 @@ await load()
 
 <template>
   <div>
-    <NuxtLink :to="`/superadmin/companies/${id}`" class="text-sm text-slate-400 hover:text-slate-200">
-      {{ $t('superadmin.companyBilling.back') }}
-    </NuxtLink>
+    <SuperadminBackLink :to="`/superadmin/companies/${id}`" :label="$t('superadmin.companyBilling.back')" />
 
     <p v-if="error" class="mt-4 rounded-md border border-danger-800 bg-danger-950 p-3 text-sm text-danger-300">
       {{ error }}

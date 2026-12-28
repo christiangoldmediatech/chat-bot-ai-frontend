@@ -95,12 +95,7 @@ function formatDate(s: string | null): string {
 
 <template>
   <div>
-    <NuxtLink
-      :to="`/superadmin/companies/${tenantId}/conversations`"
-      class="text-sm text-slate-500 hover:text-slate-700"
-    >
-      {{ $t('conversations.security.blockedList.back') }}
-    </NuxtLink>
+    <SuperadminBackLink :to="`/superadmin/companies/${tenantId}/conversations`" :label="$t('conversations.security.blockedList.back')" />
 
     <div class="mt-2">
       <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">

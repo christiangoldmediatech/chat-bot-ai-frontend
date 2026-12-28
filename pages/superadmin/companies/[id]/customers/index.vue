@@ -66,9 +66,7 @@ function isBlocked(c: CustomerSummary): boolean {
 
 <template>
   <div>
-    <NuxtLink :to="`/superadmin/companies/${tenantId}`" class="text-sm text-slate-400 hover:text-slate-200">
-      {{ $t('superadmin.companyCustomers.back') }}
-    </NuxtLink>
+    <SuperadminBackLink :to="`/superadmin/companies/${tenantId}`" :label="$t('superadmin.companyCustomers.back')" />
 
     <header class="mt-2 flex flex-wrap items-end justify-between gap-3">
       <div>

@@ -65,12 +65,7 @@ function isConversationBlocked(status: string | null | undefined): boolean {
 
 <template>
   <div>
-    <NuxtLink
-      :to="`/superadmin/companies/${tenantId}/customers`"
-      class="text-sm text-slate-400 hover:text-slate-200"
-    >
-      {{ $t('customers.detail.back') }}
-    </NuxtLink>
+    <SuperadminBackLink :to="`/superadmin/companies/${tenantId}/customers`" :label="$t('customers.detail.back')" />
 
     <p v-if="error" class="mt-4 rounded-md border border-danger-800 bg-danger-950 p-3 text-sm text-danger-300">
       {{ error }}
