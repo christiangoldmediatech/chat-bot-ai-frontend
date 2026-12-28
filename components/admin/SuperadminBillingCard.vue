@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ApiError } from '~/types/api'
-import type { BillingState } from '~/types/billing'
+import type { BillingPayment, BillingState } from '~/types/billing'
 
 /**
  * Read-and-act billing panel for the superadmin company detail page.
@@ -24,6 +24,8 @@ const props = defineProps<{
   tenantId: string
   tenantName: string
   planSummary?: string
+  monthlyPrice?: number
+  currency?: string
 }>()
 
 const billing = useBilling()
@@ -41,6 +43,9 @@ const editCycleOpen = ref(false)
 const editCycleLoading = ref(false)
 const editCycleError = ref<string | null>(null)
 const deactivating = ref(false)
+const amountPayment = ref<BillingPayment | null>(null)
+const amountLoading = ref(false)
+const amountError = ref<string | null>(null)
 const banner = ref<{ kind: 'success' | 'error'; text: string } | null>(null)
 
 const cycleTone = computed<'ok' | 'trial' | 'warning' | 'expired'>(() => {
@@ -76,13 +81,13 @@ async function load(): Promise<void> {
 
 onMounted(load)
 
-async function onConfirmRegister(payload: { monthsCovered: number; file: File; paidAt?: string; note?: string }): Promise<void> {
+async function onConfirmRegister(payload: { monthsCovered: number; amount: number; file: File; paidAt?: string; note?: string }): Promise<void> {
   dialogLoading.value = true
   dialogError.value = null
   try {
     await billing.registerPayment(
       props.tenantId,
-      { monthsCovered: payload.monthsCovered, paidAt: payload.paidAt, note: payload.note },
+      { monthsCovered: payload.monthsCovered, amount: payload.amount, paidAt: payload.paidAt, note: payload.note },
       payload.file,
     )
     dialogOpen.value = false
@@ -93,6 +98,23 @@ async function onConfirmRegister(payload: { monthsCovered: number; file: File; p
     dialogError.value = (err as ApiError).message ?? t('superadmin.billing.registerError')
   } finally {
     dialogLoading.value = false
+  }
+}
+
+async function onConfirmAmount(amount: number): Promise<void> {
+  if (!amountPayment.value) return
+  amountLoading.value = true
+  amountError.value = null
+  try {
+    await billing.confirmPaymentAmount(props.tenantId, amountPayment.value.id, amount)
+    amountPayment.value = null
+    banner.value = { kind: 'success', text: t('superadmin.billing.amountSuccess') }
+    setTimeout(() => { banner.value = null }, 4000)
+    await load()
+  } catch (err) {
+    amountError.value = (err as ApiError).message ?? t('superadmin.billing.amountError')
+  } finally {
+    amountLoading.value = false
   }
 }
 
@@ -258,16 +280,31 @@ async function onConfirmDeactivate(): Promise<void> {
           {{ $t('superadmin.billing.historyEmpty') }}
         </div>
         <ul v-else class="mt-2 divide-y divide-slate-800 rounded-xl bg-slate-950/60 ring-1 ring-slate-800 overflow-hidden">
-          <li v-for="p in state.payments" :key="p.id" class="px-4 py-3 flex items-center justify-between gap-3">
+          <li v-for="p in state.payments" :key="p.id" class="px-4 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="min-w-0">
               <p class="text-sm text-slate-100 font-medium">
                 {{ p.currency }} {{ p.amount.toFixed(2) }} · {{ $t('superadmin.billing.paymentMonths', { n: p.monthsCovered }) }}
+                <span
+                  v-if="!p.amountConfirmed"
+                  class="ml-1.5 inline-flex items-center rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-300 ring-1 ring-inset ring-amber-500/30"
+                >
+                  {{ $t('superadmin.billing.amountPending') }}
+                </span>
               </p>
               <p class="text-[11px] text-slate-500 mt-0.5">
                 {{ new Date(p.paidAt).toLocaleString() }}
                 <template v-if="p.note"> · {{ p.note }}</template>
               </p>
             </div>
+            <div class="flex shrink-0 items-center gap-2">
+            <button
+              v-if="!p.amountConfirmed"
+              type="button"
+              class="inline-flex items-center gap-1 rounded-lg border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-200 hover:bg-amber-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 transition"
+              @click="amountPayment = p; amountError = null"
+            >
+              {{ $t('superadmin.billing.amountEdit') }}
+            </button>
             <a
               :href="p.depositImageUrl"
               target="_blank"
@@ -280,6 +317,7 @@ async function onConfirmDeactivate(): Promise<void> {
               </svg>
               {{ $t('superadmin.billing.viewReceipt') }}
             </a>
+            </div>
           </li>
         </ul>
       </div>
@@ -289,10 +327,21 @@ async function onConfirmDeactivate(): Promise<void> {
       :open="dialogOpen"
       :tenant-name="tenantName"
       :plan-summary="planSummary"
+      :monthly-price="monthlyPrice"
+      :currency="currency"
       :loading="dialogLoading"
       :error="dialogError"
       @cancel="dialogOpen = false; dialogError = null"
       @confirm="onConfirmRegister"
+    />
+
+    <SuperadminPaymentAmountDialog
+      :open="amountPayment !== null"
+      :payment="amountPayment"
+      :loading="amountLoading"
+      :error="amountError"
+      @cancel="amountPayment = null; amountError = null"
+      @confirm="onConfirmAmount"
     />
 
     <SuperadminEditCycleDialog
