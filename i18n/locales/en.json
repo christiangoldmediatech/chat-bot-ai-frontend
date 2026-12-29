@@ -1682,7 +1682,8 @@
           "APPOINTMENT_REMINDER": "Appointment reminder",
           "APPOINTMENT_REMINDER_EARLY": "Early appointment reminder (day before)",
           "ADVISOR_APPOINTMENT_NOTIFICATION": "New appointment notice to the advisor",
-          "ADVISOR_APPOINTMENT_CANCELLATION": "Appointment cancellation notice to the advisor"
+          "ADVISOR_APPOINTMENT_CANCELLATION": "Appointment cancellation notice to the advisor",
+          "ADVISOR_CASE_NOTIFICATION": "New case notice to the advisor"
         }
       },
       "actions": {
@@ -1733,7 +1734,9 @@
           "customerName": "Customer full name",
           "customerPhone": "Customer WhatsApp",
           "customerEmail": "Customer email",
-          "appointmentTopic": "Service or reason for the appointment"
+          "appointmentTopic": "Service or reason for the appointment",
+          "casePriority": "Case priority",
+          "caseSummary": "Case summary (reason)"
         }
       },
       "testSend": {
@@ -1794,7 +1797,8 @@
           "APPOINTMENT_REMINDER": "Appointment reminder",
           "APPOINTMENT_REMINDER_EARLY": "Early appointment reminder (day before)",
           "ADVISOR_APPOINTMENT_NOTIFICATION": "New appointment notice to the advisor",
-          "ADVISOR_APPOINTMENT_CANCELLATION": "Appointment cancellation notice to the advisor"
+          "ADVISOR_APPOINTMENT_CANCELLATION": "Appointment cancellation notice to the advisor",
+          "ADVISOR_CASE_NOTIFICATION": "New case notice to the advisor"
         }
       }
     },
@@ -1869,10 +1873,10 @@
       "escalationNotConfigured": "Not configured",
       "saved": "Saved ✓",
       "advisorEmail": "Advisor email",
-      "advisorEmailHelp": "When the bot escalates, this address receives the notification. Leave empty to disable escalation.",
+      "advisorEmailHelp": "When the bot escalates, this address receives the notification. If you leave it empty, the notice goes only to the advisor WhatsApp. Leave both the email and the WhatsApp empty to disable escalation.",
       "advisorName": "Advisor name",
       "advisorWhatsapp": "Advisor WhatsApp number (with country code, e.g. +5215512345678)",
-      "advisorWhatsappHelp": "E.164 format: start with \"+\" then country code, no spaces or dashes. Example: +5215512345678. When both the email and this number are set, every escalation and every scheduled meeting will also notify this WhatsApp. Leave empty to skip the WhatsApp notification.",
+      "advisorWhatsappHelp": "E.164 format: start with \"+\" then country code, no spaces or dashes. Example: +5215512345678. Every escalation and every scheduled meeting notifies this WhatsApp, even without an email configured. Leave empty to skip the WhatsApp notification.",
       "followupHours": "Follow-up after (hours)",
       "followupHoursHelp": "0 = no automatic follow-up.",
       "saveEscalation": "Save escalation",
@@ -2542,6 +2546,7 @@
       "page": "Page {page} of {total}"
     },
     "list": {
+      "advisorWhatsappOnly": "Notified by WhatsApp",
       "empty": "No cases escalated yet.",
       "noMatches": "No cases match the current filters.",
       "followupBadge": "follow-up",

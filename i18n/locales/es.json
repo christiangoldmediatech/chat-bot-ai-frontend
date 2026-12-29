@@ -1682,7 +1682,8 @@
           "APPOINTMENT_REMINDER": "Recordatorio de cita",
           "APPOINTMENT_REMINDER_EARLY": "Recordatorio de cita anticipado (día anterior)",
           "ADVISOR_APPOINTMENT_NOTIFICATION": "Aviso de nueva cita al asesor",
-          "ADVISOR_APPOINTMENT_CANCELLATION": "Aviso de cita cancelada al asesor"
+          "ADVISOR_APPOINTMENT_CANCELLATION": "Aviso de cita cancelada al asesor",
+          "ADVISOR_CASE_NOTIFICATION": "Aviso de caso nuevo al asesor"
         }
       },
       "actions": {
@@ -1733,7 +1734,9 @@
           "customerName": "Nombre completo del cliente",
           "customerPhone": "WhatsApp del cliente",
           "customerEmail": "Correo del cliente",
-          "appointmentTopic": "Servicio o motivo de la cita"
+          "appointmentTopic": "Servicio o motivo de la cita",
+          "casePriority": "Prioridad del caso",
+          "caseSummary": "Resumen del caso (motivo)"
         }
       },
       "testSend": {
@@ -1794,7 +1797,8 @@
           "APPOINTMENT_REMINDER": "Recordatorio de cita",
           "APPOINTMENT_REMINDER_EARLY": "Recordatorio de cita anticipado (día anterior)",
           "ADVISOR_APPOINTMENT_NOTIFICATION": "Aviso de nueva cita al asesor",
-          "ADVISOR_APPOINTMENT_CANCELLATION": "Aviso de cita cancelada al asesor"
+          "ADVISOR_APPOINTMENT_CANCELLATION": "Aviso de cita cancelada al asesor",
+          "ADVISOR_CASE_NOTIFICATION": "Aviso de caso nuevo al asesor"
         }
       }
     },
@@ -1869,10 +1873,10 @@
       "escalationNotConfigured": "Sin configurar",
       "saved": "Guardado ✓",
       "advisorEmail": "Correo del asesor",
-      "advisorEmailHelp": "Cuando el bot escale, este correo recibe la notificación. Déjalo vacío para deshabilitar el escalado.",
+      "advisorEmailHelp": "Cuando el bot escale, este correo recibe la notificación. Si lo dejas vacío, el aviso llega solo al WhatsApp del asesor. Deja vacíos el correo y el WhatsApp para deshabilitar el escalado.",
       "advisorName": "Nombre del asesor",
       "advisorWhatsapp": "WhatsApp del asesor (con lada, ej. +5215512345678)",
-      "advisorWhatsappHelp": "Formato E.164: empieza con \"+\" seguido del código del país, sin espacios ni guiones. Ejemplo: +5215512345678. Cuando el correo y este número están configurados, cada escalado y cada cita agendada también notifican a este WhatsApp. Déjalo vacío para no enviar por WhatsApp.",
+      "advisorWhatsappHelp": "Formato E.164: empieza con \"+\" seguido del código del país, sin espacios ni guiones. Ejemplo: +5215512345678. Cada escalado y cada cita agendada notifican a este WhatsApp, aunque no haya correo configurado. Déjalo vacío para no enviar por WhatsApp.",
       "followupHours": "Follow-up tras (horas)",
       "followupHoursHelp": "0 = sin follow-up automático.",
       "saveEscalation": "Guardar escalado",
@@ -2542,6 +2546,7 @@
       "page": "Página {page} de {total}"
     },
     "list": {
+      "advisorWhatsappOnly": "Aviso por WhatsApp",
       "empty": "Aún no hay casos escalados.",
       "noMatches": "No hay casos que coincidan con los filtros.",
       "followupBadge": "follow-up",

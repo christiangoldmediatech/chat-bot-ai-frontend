@@ -34,6 +34,7 @@ const triggerOptions: WhatsappTemplateTrigger[] = [
   'APPOINTMENT_REMINDER_EARLY',
   'ADVISOR_APPOINTMENT_NOTIFICATION',
   'ADVISOR_APPOINTMENT_CANCELLATION',
+  'ADVISOR_CASE_NOTIFICATION',
 ]
 
 const form = reactive<CreatePlatformTemplateInput>({

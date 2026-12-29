@@ -6,10 +6,12 @@ export type WhatsappTemplateTrigger =
   | 'APPOINTMENT_REMINDER_EARLY'
   | 'ADVISOR_APPOINTMENT_NOTIFICATION'
   | 'ADVISOR_APPOINTMENT_CANCELLATION'
+  | 'ADVISOR_CASE_NOTIFICATION'
 
 export const ADVISOR_TRIGGERS: readonly WhatsappTemplateTrigger[] = [
   'ADVISOR_APPOINTMENT_NOTIFICATION',
   'ADVISOR_APPOINTMENT_CANCELLATION',
+  'ADVISOR_CASE_NOTIFICATION',
 ]
 
 export function isAdvisorTrigger(
@@ -49,11 +51,24 @@ export const ADVISOR_NOTIFICATION_VARIABLE_KEYS = [
 ] as const
 export type AdvisorNotificationVariableKey = typeof ADVISOR_NOTIFICATION_VARIABLE_KEYS[number]
 
-export type TemplateVariableKey = ReminderVariableKey | AdvisorNotificationVariableKey
+export const ADVISOR_CASE_VARIABLE_KEYS = [
+  'customerName',
+  'customerPhone',
+  'casePriority',
+  'caseSummary',
+  'businessName',
+] as const
+export type AdvisorCaseVariableKey = typeof ADVISOR_CASE_VARIABLE_KEYS[number]
+
+export type TemplateVariableKey =
+  | ReminderVariableKey
+  | AdvisorNotificationVariableKey
+  | AdvisorCaseVariableKey
 
 export function variableKeysForTrigger(
   trigger: WhatsappTemplateTrigger | null | undefined,
 ): readonly TemplateVariableKey[] {
+  if (trigger === 'ADVISOR_CASE_NOTIFICATION') return ADVISOR_CASE_VARIABLE_KEYS
   return isAdvisorTrigger(trigger)
     ? ADVISOR_NOTIFICATION_VARIABLE_KEYS
     : REMINDER_VARIABLE_KEYS

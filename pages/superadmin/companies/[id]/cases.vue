@@ -249,7 +249,7 @@ await load()
             <span>{{ $t('cases.list.bot') }} {{ botMap.get(c.botId) ?? c.botId.slice(0, 8) }}</span>
             <span>{{ $t('cases.list.created') }} {{ new Date(c.createdAt).toLocaleString() }}</span>
             <span v-if="c.resolvedAt">{{ $t('cases.list.resolved') }} {{ new Date(c.resolvedAt).toLocaleString() }}</span>
-            <span class="font-mono">→ {{ c.advisorEmail }}</span>
+            <span class="font-mono">→ {{ c.advisorEmail ?? $t('cases.list.advisorWhatsappOnly') }}</span>
           </div>
         </div>
 

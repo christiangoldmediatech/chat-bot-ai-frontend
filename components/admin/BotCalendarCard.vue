@@ -27,7 +27,9 @@ const escalationSavedAt = ref<number | null>(null)
 const escalationOpen = ref(false)
 const confirmingDisconnect = ref(false)
 
-const escalationConfigured = computed(() => Boolean(integration.value?.advisorEmail))
+const escalationConfigured = computed(() =>
+  Boolean(integration.value?.advisorEmail || integration.value?.advisorWhatsapp),
+)
 
 function hydrateForm(value: Integration | null): void {
   form.advisorEmail = value?.advisorEmail ?? ''
@@ -195,7 +197,7 @@ onMounted(() => {
             </span>
           </div>
           <p v-if="escalationConfigured" class="mt-1 text-xs text-slate-500 truncate">
-            {{ $t('admin.calendar.escalationConfiguredHint', { email: integration.advisorEmail, hours: integration.followupHours ?? 0 }) }}
+            {{ $t('admin.calendar.escalationConfiguredHint', { email: integration.advisorEmail ?? integration.advisorWhatsapp, hours: integration.followupHours ?? 0 }) }}
           </p>
           <p v-else class="mt-1 text-xs text-slate-500 truncate">{{ $t('admin.calendar.escalationSubtitle') }}</p>
         </div>
