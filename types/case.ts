@@ -14,7 +14,7 @@ export interface Case {
   resolution: string | null
   resolvedBy: CaseResolvedBy | null
   resolvedByUserId: string | null
-  advisorEmail: string
+  advisorEmail: string | null
   gmailMessageId: string | null
   /** CRM lead id (HubSpot/Salesforce/Zoho/custom) created at escalation, if any. */
   crmLeadId: string | null
