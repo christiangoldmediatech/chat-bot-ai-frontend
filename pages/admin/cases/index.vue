@@ -551,12 +551,12 @@ await load()
                 <span class="truncate font-medium">{{ botMap.get(c.botId) ?? c.botId.slice(0, 8) }}</span>
               </span>
               <span class="h-3 w-px bg-slate-200" aria-hidden="true" />
-              <span class="inline-flex items-center gap-1 min-w-0" :title="`Advisor: ${c.advisorEmail}`">
+              <span class="inline-flex items-center gap-1 min-w-0" :title="`Advisor: ${c.advisorEmail ?? $t('cases.list.advisorWhatsappOnly')}`">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3 text-slate-400 shrink-0" aria-hidden="true">
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                   <circle cx="12" cy="7" r="4" />
                 </svg>
-                <span class="truncate font-mono text-slate-500">{{ c.advisorEmail }}</span>
+                <span class="truncate font-mono text-slate-500">{{ c.advisorEmail ?? $t('cases.list.advisorWhatsappOnly') }}</span>
               </span>
               <template v-if="c.resolvedAt">
                 <span class="h-3 w-px bg-slate-200" aria-hidden="true" />

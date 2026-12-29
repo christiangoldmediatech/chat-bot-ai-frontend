@@ -348,7 +348,7 @@ onMounted(() => {
                     {{ $t('cases.list.resolved') }} {{ fmtDateLong(c.resolvedAt) }}
                   </span>
                   <span class="inline-flex items-center gap-1 font-mono">
-                    → {{ c.advisorEmail }}
+                    → {{ c.advisorEmail ?? $t('cases.list.advisorWhatsappOnly') }}
                   </span>
                 </div>
               </div>

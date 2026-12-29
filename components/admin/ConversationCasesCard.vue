@@ -281,7 +281,7 @@ onBeforeUnmount(() => {
               </div>
               <div class="flex justify-between gap-2">
                 <dt class="shrink-0 font-medium text-slate-500">{{ t('conversations.detail.cases.fields.advisor') }}</dt>
-                <dd class="truncate text-right font-mono text-[11px]">{{ c.advisorEmail }}</dd>
+                <dd class="truncate text-right font-mono text-[11px]">{{ c.advisorEmail ?? t('cases.list.advisorWhatsappOnly') }}</dd>
               </div>
               <div v-if="c.followupSentAt" class="flex justify-between gap-2">
                 <dt class="shrink-0 font-medium text-slate-500">{{ t('conversations.detail.cases.fields.followup') }}</dt>
