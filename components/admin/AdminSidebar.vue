@@ -6,6 +6,7 @@ type IconName =
   | 'leads'
   | 'board'
   | 'followups'
+  | 'automaticMessages'
   | 'cases'
   | 'calendar'
   | 'sales'
@@ -83,6 +84,7 @@ const groups = computed<NavGroup[]>(() => [
       { to: '/admin/bots', label: t('nav.bots'), icon: 'bots' },
       { to: '/admin/templates', label: t('nav.templates'), icon: 'templates' },
       { to: '/admin/reminders', label: t('nav.reminders'), icon: 'templates' },
+      { to: '/admin/automatic-messages', label: t('nav.automaticMessages'), icon: 'automaticMessages' },
       { to: '/admin/company', label: t('nav.myCompany'), icon: 'company' },
       { to: '/admin/profile', label: t('nav.myProfile'), icon: 'profile' },
     ],

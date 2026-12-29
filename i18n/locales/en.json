@@ -773,7 +773,8 @@
       "catalog": "Catalog",
       "settings": "Settings"
     },
-    "reminders": "Reminders"
+    "reminders": "Reminders",
+    "automaticMessages": "Automatic messages"
   },
   "activeBot": {
     "label": "Active bot",
@@ -3674,6 +3675,7 @@
         "navMeetings": "Meetings",
         "navBoard": "Board",
         "navFollowups": "Follow-ups",
+        "navAutomaticMessages": "Automatic messages",
         "navBilling": "Billing"
       },
       "hero": {
@@ -3693,6 +3695,7 @@
         "meetingsHint": "Bookings made through bots",
         "boardHint": "Where each customer of the bot stands",
         "followupsHint": "Automatic follow-ups for each chat",
+        "automaticMessagesHint": "Log of reminders and notices sent",
         "billingHint": "Cycle, payments and deactivation"
       },
       "createBot": "+ Create bot",
@@ -3761,6 +3764,12 @@
       "subtitle": "All conversations across this company's bots.",
       "readOnlyBadge": "Read-only",
       "readOnlyNote": "Super admins observe conversations but cannot take over, close, or send messages on behalf of the tenant."
+    },
+    "companyAutomaticMessages": {
+      "back": "← Back to company",
+      "title": "Automatic messages",
+      "subtitle": "Log of the messages the bots of this company sent automatically.",
+      "botLabel": "Bot"
     },
     "companyFollowups": {
       "back": "← Back to company",
@@ -4122,6 +4131,66 @@
   "security": {
     "warn1": "I can currently only help you with information about our business and services.",
     "warn2": "For now, I can only answer questions about our products or services."
+  },
+  "automaticMessages": {
+    "title": "Automatic messages",
+    "subtitle": "Log of every message the bot sent on its own: to whom, when, with which template and the text sent.",
+    "totalLabel": "Messages",
+    "filters": {
+      "type": "Message type",
+      "search": "Search recipient",
+      "searchPlaceholder": "Name or number",
+      "status": "Status",
+      "all": "All"
+    },
+    "type": {
+      "APPOINTMENT_REMINDER": "Appointment reminder",
+      "APPOINTMENT_REMINDER_EARLY": "Early reminder",
+      "ADVISOR_APPOINTMENT_NOTIFICATION": "New appointment notice",
+      "ADVISOR_APPOINTMENT_CANCELLATION": "Cancelled appointment notice",
+      "ADVISOR_CASE_NOTIFICATION": "New case notice",
+      "CASE_FOLLOWUP": "Case follow-up",
+      "BOOKING_FOLLOWUP": "1 h and 3 h follow-up"
+    },
+    "status": {
+      "SENT": "Sent",
+      "FAILED": "Failed"
+    },
+    "recipient": {
+      "CUSTOMER": "Customer",
+      "ADVISOR": "Advisor"
+    },
+    "channel": {
+      "TEXT": "Text without template"
+    },
+    "range": {
+      "label": "Period",
+      "recent": "Last {days} days",
+      "custom": "Custom",
+      "from": "From",
+      "to": "To",
+      "invalid": "The start date cannot be after the end date."
+    },
+    "columns": {
+      "sentAt": "Sent",
+      "recipient": "Recipient",
+      "type": "Type",
+      "status": "Status",
+      "template": "Template"
+    },
+    "row": {
+      "show": "View message",
+      "hide": "Hide",
+      "messageLabel": "Message sent",
+      "errorLabel": "Failure reason:",
+      "openConversation": "Open conversation"
+    },
+    "empty": "No automatic messages match these filters.",
+    "pagination": {
+      "summary": "{total} messages — page {page} / {totalPages}",
+      "previous": "Previous",
+      "next": "Next"
+    }
   },
   "followups": {
     "range": {

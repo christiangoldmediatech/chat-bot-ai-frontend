@@ -773,7 +773,8 @@
       "catalog": "Catálogo",
       "settings": "Configuración"
     },
-    "reminders": "Recordatorios"
+    "reminders": "Recordatorios",
+    "automaticMessages": "Mensajes automáticos"
   },
   "activeBot": {
     "label": "Bot activo",
@@ -3674,6 +3675,7 @@
         "navMeetings": "Citas",
         "navBoard": "Tablero",
         "navFollowups": "Seguimientos",
+        "navAutomaticMessages": "Mensajes automáticos",
         "navBilling": "Facturación"
       },
       "hero": {
@@ -3693,6 +3695,7 @@
         "meetingsHint": "Reservas hechas por los bots",
         "boardHint": "Estado de cada cliente del bot",
         "followupsHint": "Seguimientos automáticos de cada chat",
+        "automaticMessagesHint": "Registro de recordatorios y avisos enviados",
         "billingHint": "Ciclo, pagos y desactivación"
       },
       "createBot": "+ Crear bot",
@@ -3761,6 +3764,12 @@
       "subtitle": "Todas las conversaciones a través de los bots de esta empresa.",
       "readOnlyBadge": "Solo lectura",
       "readOnlyNote": "Los super-administradores observan las conversaciones pero no pueden tomar control, cerrar ni enviar mensajes en nombre del tenant."
+    },
+    "companyAutomaticMessages": {
+      "back": "← Volver a la empresa",
+      "title": "Mensajes automáticos",
+      "subtitle": "Registro de los mensajes que los bots de esta empresa enviaron de forma automática.",
+      "botLabel": "Bot"
     },
     "companyFollowups": {
       "back": "← Volver a la empresa",
@@ -4122,6 +4131,66 @@
   "security": {
     "warn1": "Actualmente solo puedo ayudarte con información relacionada con nuestro negocio y servicios.",
     "warn2": "Por el momento únicamente puedo responder consultas relacionadas con nuestros productos o servicios."
+  },
+  "automaticMessages": {
+    "title": "Mensajes automáticos",
+    "subtitle": "Registro de cada mensaje que el bot envió por su cuenta: a quién, cuándo, con qué plantilla y el texto enviado.",
+    "totalLabel": "Mensajes",
+    "filters": {
+      "type": "Tipo de mensaje",
+      "search": "Buscar destinatario",
+      "searchPlaceholder": "Nombre o número",
+      "status": "Estado",
+      "all": "Todos"
+    },
+    "type": {
+      "APPOINTMENT_REMINDER": "Recordatorio de cita",
+      "APPOINTMENT_REMINDER_EARLY": "Recordatorio anticipado",
+      "ADVISOR_APPOINTMENT_NOTIFICATION": "Aviso de cita nueva",
+      "ADVISOR_APPOINTMENT_CANCELLATION": "Aviso de cita cancelada",
+      "ADVISOR_CASE_NOTIFICATION": "Aviso de caso nuevo",
+      "CASE_FOLLOWUP": "Seguimiento de caso",
+      "BOOKING_FOLLOWUP": "Seguimiento de 1 h y 3 h"
+    },
+    "status": {
+      "SENT": "Enviado",
+      "FAILED": "Falló"
+    },
+    "recipient": {
+      "CUSTOMER": "Cliente",
+      "ADVISOR": "Asesor"
+    },
+    "channel": {
+      "TEXT": "Texto sin plantilla"
+    },
+    "range": {
+      "label": "Período",
+      "recent": "Últimos {days} días",
+      "custom": "Personalizado",
+      "from": "Desde",
+      "to": "Hasta",
+      "invalid": "La fecha inicial no puede ser posterior a la fecha final."
+    },
+    "columns": {
+      "sentAt": "Enviado",
+      "recipient": "Destinatario",
+      "type": "Tipo",
+      "status": "Estado",
+      "template": "Plantilla"
+    },
+    "row": {
+      "show": "Ver mensaje",
+      "hide": "Ocultar",
+      "messageLabel": "Mensaje enviado",
+      "errorLabel": "Motivo del fallo:",
+      "openConversation": "Abrir conversación"
+    },
+    "empty": "No hay mensajes automáticos con estos filtros.",
+    "pagination": {
+      "summary": "{total} mensajes — página {page} / {totalPages}",
+      "previous": "Anterior",
+      "next": "Siguiente"
+    }
   },
   "followups": {
     "range": {
