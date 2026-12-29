@@ -88,9 +88,9 @@ const Tag = computed(() => (props.to ? resolveComponent('NuxtLink') : 'div'))
     class="block rounded-2xl bg-white ring-1 ring-slate-200 shadow-glass transition hover:ring-slate-300"
     :class="props.compact ? 'p-3 h-full flex flex-col justify-between' : 'p-4'"
   >
-    <div class="flex items-start justify-between gap-2">
+    <div class="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
       <span
-        class="uppercase tracking-wider font-semibold ring-1 rounded-full px-2 py-0.5"
+        class="max-w-full truncate uppercase tracking-wider font-semibold ring-1 rounded-full px-2 py-0.5"
         :class="[tonePill, props.compact ? 'text-[9px]' : 'text-[10px]']"
       >
         {{ label }}
@@ -114,7 +114,7 @@ const Tag = computed(() => (props.to ? resolveComponent('NuxtLink') : 'div'))
 
     <div
       v-if="props.compact"
-      class="flex-1 min-h-0 flex items-center font-bold text-slate-900 tabular-nums text-4xl sm:text-5xl leading-none"
+      class="flex-1 min-h-0 min-w-0 flex items-center font-bold text-slate-900 tabular-nums text-3xl sm:text-4xl leading-none"
       :title="full(value)"
     >
       {{ compactFmt(value) }}

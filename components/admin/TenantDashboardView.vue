@@ -295,8 +295,8 @@ const activeRangeLabel = computed(() => {
 </script>
 
 <template>
-  <div class="dashboard-dense lg:h-full lg:min-h-0 lg:overflow-hidden lg:flex lg:flex-col -m-4 sm:-m-6 p-4 sm:p-6">
-    <header class="flex flex-wrap items-center justify-between gap-3 shrink-0">
+  <div class="dashboard-dense -m-4 sm:-m-6 p-4 sm:p-6">
+    <header class="flex flex-wrap items-center justify-between gap-3">
       <div class="min-w-0">
         <slot name="eyebrow" />
         <h1 class="text-xl sm:text-2xl font-semibold tracking-tight text-slate-900 leading-tight">
@@ -364,10 +364,10 @@ const activeRangeLabel = computed(() => {
 
     <slot v-else-if="!botId" name="empty" />
 
-    <div v-else class="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-12 lg:flex-1 lg:min-h-0">
-      <div class="lg:col-span-8 lg:min-h-0 lg:grid lg:grid-rows-[minmax(0,1fr)_320px_minmax(0,1fr)] flex flex-col gap-3">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 lg:min-h-0">
-          <div class="md:col-span-2 lg:min-h-0 h-[280px] md:h-[300px] lg:h-auto">
+    <div v-else class="mt-3 grid grid-cols-1 gap-3 xl:grid-cols-12">
+      <div class="min-w-0 xl:col-span-8 flex flex-col gap-3">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 lg:h-[320px] xl:h-[clamp(300px,38vh,440px)] lg:grid-rows-[minmax(0,1fr)]">
+          <div class="min-w-0 lg:col-span-2 h-[300px] lg:h-full">
             <DashboardActivityCompareCard
               :from="range.from"
               :to="range.to"
@@ -378,7 +378,7 @@ const activeRangeLabel = computed(() => {
               fill-height
             />
           </div>
-          <div class="grid grid-cols-2 md:grid-cols-1 gap-3 lg:min-h-0">
+          <div class="min-w-0 grid grid-cols-2 lg:grid-cols-1 lg:grid-rows-2 gap-3 h-[128px] lg:h-full">
             <KpiCard
               :label="t('admin.dashboard.kpi.conversations')"
               :value="totals.conversationsTotal"
@@ -400,8 +400,8 @@ const activeRangeLabel = computed(() => {
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 lg:h-[320px] lg:min-h-[320px] lg:overflow-hidden">
-          <div class="h-[280px] md:h-[300px] lg:h-full lg:min-h-0 lg:overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div class="min-w-0 h-[320px] overflow-hidden">
             <DashboardAttendedBarCard
               :from="range.from"
               :to="range.to"
@@ -412,7 +412,7 @@ const activeRangeLabel = computed(() => {
               fill-height
             />
           </div>
-          <div class="h-[280px] md:h-[300px] lg:h-full lg:min-h-0 lg:overflow-hidden">
+          <div class="min-w-0 h-[320px] overflow-hidden">
             <DashboardServicesDonutCard
               :from="range.from"
               :to="range.to"
@@ -424,7 +424,7 @@ const activeRangeLabel = computed(() => {
           </div>
         </div>
 
-        <section class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-glass p-3 lg:min-h-0 flex flex-col">
+        <section class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-glass p-3 min-w-0 flex flex-col xl:h-[clamp(280px,36vh,480px)]">
           <header class="flex flex-wrap items-center justify-between gap-2 mb-2 shrink-0">
             <div class="inline-flex rounded-xl bg-slate-100 p-1">
               <button
@@ -453,7 +453,7 @@ const activeRangeLabel = computed(() => {
               {{ $t('admin.dashboard.dense.seeAll') }}
             </NuxtLink>
           </header>
-          <div class="flex-1 min-h-0 lg:overflow-y-auto -mx-1 px-1">
+          <div class="flex-1 min-h-0 overflow-x-auto xl:overflow-y-auto -mx-1 px-1">
             <MeetingsByCustomerTable
               v-if="bottomTab === 'meetings'"
               :data="meetingsByCustomer"
@@ -476,127 +476,133 @@ const activeRangeLabel = computed(() => {
         </section>
       </div>
 
-      <aside class="lg:col-span-4 lg:min-h-0 lg:overflow-y-auto lg:pr-1 flex flex-col gap-3">
-        <DashboardHeroKpiCard
-          :label="$t('admin.dashboard.kpi.messagesSentByBot')"
-          :hint="$t('admin.dashboard.kpi.messagesSentByBotHint')"
-          :value="totals.messagesSentByBot"
-          :previous-value="previousTotals.messagesSentByBot"
-          :sparkline="messagesSentSeries?.buckets.map(b => b.value) ?? []"
-          icon="chat"
-          tone="primary"
-          compact
-        />
-        <DashboardHeroKpiCard
-          :label="$t('admin.dashboardRedesign.hero.upcomingTitle')"
-          :hint="$t('admin.dashboardRedesign.hero.upcomingHint')"
-          :value="totals.meetingsUpcoming"
-          :previous-value="previousTotals.meetingsUpcoming"
-          :sparkline="meetingsScheduledSeries?.buckets.map(b => b.value) ?? []"
-          icon="calendar"
-          tone="accent"
-          compact
-        />
-
-        <section class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-glass p-3">
-          <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-500 mb-2">
-            {{ $t('admin.dashboard.dense.moreKpis') }}
-          </p>
-          <div class="grid grid-cols-2 gap-2">
-            <KpiCard
-              :label="t('admin.dashboard.kpi.meetingsNew')"
-              :value="totals.meetingsNewChains"
-              :previous="previousTotals.meetingsNewChains"
-              :hint="kpiMeetingsNewHint"
-              tone="amber"
-              :to="links.meetings"
-              compact
-            />
-            <KpiCard
-              :label="t('admin.dashboard.kpi.meetingsReschedules')"
-              :value="totals.meetingsReschedules"
-              :previous="previousTotals.meetingsReschedules"
-              :hint="kpiMeetingsReschedulesHint"
-              tone="sky"
-              :to="links.meetings"
-              compact
-            />
-            <KpiCard
-              :label="t('admin.dashboard.kpi.meetingsCancelled')"
-              :value="totals.meetingsCancelledChains"
-              :previous="previousTotals.meetingsCancelledChains"
-              :hint="kpiMeetingsCancelledHint"
-              tone="rose"
-              :to="links.meetings"
-              compact
-            />
-            <KpiCard
-              :label="t('admin.dashboard.kpi.meetingsActive')"
-              :value="totals.meetingsActiveChains"
-              :previous="previousTotals.meetingsActiveChains"
-              :hint="kpiMeetingsActiveHint"
-              tone="emerald"
-              :to="links.meetings"
-              compact
-            />
-            <KpiCard
-              :label="t('admin.dashboard.kpi.uniqueCustomers')"
-              :value="totals.uniqueCustomers"
-              :previous="previousTotals.uniqueCustomers"
-              :hint="t('admin.dashboard.kpi.uniqueCustomersHint')"
-              tone="slate"
-              :to="links.customers"
-              compact
-            />
-            <KpiCard
-              :label="t('admin.dashboard.kpi.humanHandled')"
-              :value="totals.conversationsHandledByHuman"
-              :hint="t('admin.dashboard.kpi.humanHandledHint')"
-              tone="rose"
-              :to="links.cases"
+      <aside class="min-w-0 xl:col-span-4 xl:relative">
+        <div class="flex flex-col gap-3 xl:absolute xl:inset-0 xl:overflow-y-auto xl:pr-1 [&>*]:shrink-0">
+          <div>
+            <DashboardHeroKpiCard
+              :label="$t('admin.dashboard.kpi.messagesSentByBot')"
+              :hint="$t('admin.dashboard.kpi.messagesSentByBotHint')"
+              :value="totals.messagesSentByBot"
+              :previous-value="previousTotals.messagesSentByBot"
+              :sparkline="messagesSentSeries?.buckets.map(b => b.value) ?? []"
+              icon="chat"
+              tone="primary"
               compact
             />
           </div>
-        </section>
-
-        <DashboardLeadFunnelCard
-          :total="totals.leadsTotal"
-          :new_="totals.leadsNew"
-          :qualified="totals.leadsQualified"
-          :won="totals.leadsWon"
-        />
-
-        <TodayTimeline :data="today" :loading="loading" :conversation-base="links.conversations" />
-
-        <details class="group rounded-2xl bg-white ring-1 ring-slate-200 shadow-glass">
-          <summary class="cursor-pointer list-none flex items-center justify-between px-4 py-3 text-sm font-semibold text-slate-900">
-            <span>{{ $t('admin.dashboard.dense.showSummary') }}</span>
-            <span class="text-slate-400 transition group-open:rotate-180">▾</span>
-          </summary>
-          <div class="px-2 pb-2">
-            <DashboardSummaryChartCard :totals="totals" :previous="previousTotals" />
-          </div>
-        </details>
-
-        <details v-if="recentConversations" class="group rounded-2xl bg-white ring-1 ring-slate-200 shadow-glass">
-          <summary class="cursor-pointer list-none flex items-center justify-between px-4 py-3 text-sm font-semibold text-slate-900">
-            <span>{{ $t('admin.dashboard.dense.showRecent') }}</span>
-            <NuxtLink
-              :to="links.conversations"
-              class="text-xs font-medium text-primary-600 hover:text-primary-700"
-              @click.stop
-            >
-              {{ $t('admin.dashboard.viewAllConversations') }} →
-            </NuxtLink>
-          </summary>
-          <div class="px-3 pb-3">
-            <ConversationList
-              :conversations="recentConversations"
-              :conversation-base="links.conversations"
-              :empty-label="t('admin.dashboard.noConversations')"
+          <div>
+            <DashboardHeroKpiCard
+              :label="$t('admin.dashboardRedesign.hero.upcomingTitle')"
+              :hint="$t('admin.dashboardRedesign.hero.upcomingHint')"
+              :value="totals.meetingsUpcoming"
+              :previous-value="previousTotals.meetingsUpcoming"
+              :sparkline="meetingsScheduledSeries?.buckets.map(b => b.value) ?? []"
+              icon="calendar"
+              tone="accent"
+              compact
             />
           </div>
-        </details>
+
+          <section class="rounded-2xl bg-white ring-1 ring-slate-200 shadow-glass p-3">
+            <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-500 mb-2">
+              {{ $t('admin.dashboard.dense.moreKpis') }}
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <KpiCard
+                :label="t('admin.dashboard.kpi.meetingsNew')"
+                :value="totals.meetingsNewChains"
+                :previous="previousTotals.meetingsNewChains"
+                :hint="kpiMeetingsNewHint"
+                tone="amber"
+                :to="links.meetings"
+                compact
+              />
+              <KpiCard
+                :label="t('admin.dashboard.kpi.meetingsReschedules')"
+                :value="totals.meetingsReschedules"
+                :previous="previousTotals.meetingsReschedules"
+                :hint="kpiMeetingsReschedulesHint"
+                tone="sky"
+                :to="links.meetings"
+                compact
+              />
+              <KpiCard
+                :label="t('admin.dashboard.kpi.meetingsCancelled')"
+                :value="totals.meetingsCancelledChains"
+                :previous="previousTotals.meetingsCancelledChains"
+                :hint="kpiMeetingsCancelledHint"
+                tone="rose"
+                :to="links.meetings"
+                compact
+              />
+              <KpiCard
+                :label="t('admin.dashboard.kpi.meetingsActive')"
+                :value="totals.meetingsActiveChains"
+                :previous="previousTotals.meetingsActiveChains"
+                :hint="kpiMeetingsActiveHint"
+                tone="emerald"
+                :to="links.meetings"
+                compact
+              />
+              <KpiCard
+                :label="t('admin.dashboard.kpi.uniqueCustomers')"
+                :value="totals.uniqueCustomers"
+                :previous="previousTotals.uniqueCustomers"
+                :hint="t('admin.dashboard.kpi.uniqueCustomersHint')"
+                tone="slate"
+                :to="links.customers"
+                compact
+              />
+              <KpiCard
+                :label="t('admin.dashboard.kpi.humanHandled')"
+                :value="totals.conversationsHandledByHuman"
+                :hint="t('admin.dashboard.kpi.humanHandledHint')"
+                tone="rose"
+                :to="links.cases"
+                compact
+              />
+            </div>
+          </section>
+
+          <DashboardLeadFunnelCard
+            :total="totals.leadsTotal"
+            :new_="totals.leadsNew"
+            :qualified="totals.leadsQualified"
+            :won="totals.leadsWon"
+          />
+
+          <TodayTimeline :data="today" :loading="loading" :conversation-base="links.conversations" />
+
+          <details class="group rounded-2xl bg-white ring-1 ring-slate-200 shadow-glass">
+            <summary class="cursor-pointer list-none flex items-center justify-between px-4 py-3 text-sm font-semibold text-slate-900">
+              <span>{{ $t('admin.dashboard.dense.showSummary') }}</span>
+              <span class="text-slate-400 transition group-open:rotate-180">▾</span>
+            </summary>
+            <div class="px-2 pb-2">
+              <DashboardSummaryChartCard :totals="totals" :previous="previousTotals" />
+            </div>
+          </details>
+
+          <details v-if="recentConversations" class="group rounded-2xl bg-white ring-1 ring-slate-200 shadow-glass">
+            <summary class="cursor-pointer list-none flex items-center justify-between px-4 py-3 text-sm font-semibold text-slate-900">
+              <span>{{ $t('admin.dashboard.dense.showRecent') }}</span>
+              <NuxtLink
+                :to="links.conversations"
+                class="text-xs font-medium text-primary-600 hover:text-primary-700"
+                @click.stop
+              >
+                {{ $t('admin.dashboard.viewAllConversations') }} →
+              </NuxtLink>
+            </summary>
+            <div class="px-3 pb-3">
+              <ConversationList
+                :conversations="recentConversations"
+                :conversation-base="links.conversations"
+                :empty-label="t('admin.dashboard.noConversations')"
+              />
+            </div>
+          </details>
+        </div>
       </aside>
     </div>
   </div>
