@@ -170,6 +170,13 @@ const quickNav = computed(() => {
       tone: 'violet',
     },
     {
+      key: 'automaticMessages',
+      to: `${base}/automatic-messages`,
+      label: t('superadmin.companyDetail.sections.navAutomaticMessages'),
+      hint: t('superadmin.companyDetail.quickNav.automaticMessagesHint'),
+      tone: 'sky',
+    },
+    {
       key: 'billing',
       to: `${base}/billing`,
       label: t('superadmin.companyDetail.sections.navBilling'),
@@ -379,6 +386,10 @@ await load()
                 <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
                 <path d="M3 3v5h5" />
                 <path d="M12 7v5l3 2" />
+              </svg>
+              <svg v-else-if="item.key === 'automaticMessages'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
+                <path d="m22 2-7 20-4-9-9-4Z" />
+                <path d="M22 2 11 13" />
               </svg>
               <svg v-else-if="item.key === 'billing'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true">
                 <rect x="2" y="5" width="20" height="14" rx="2" ry="2" />
